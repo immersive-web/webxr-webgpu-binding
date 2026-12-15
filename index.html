@@ -5,9 +5,9 @@
   <title>WebXR/WebGPU Binding Module - Level 1</title>
   <meta content="ED" name="w3c-status">
   <link href="https://www.w3.org/StyleSheets/TR/2021/W3C-ED" rel="stylesheet">
-  <meta content="Bikeshed version d113b2e81, updated Tue Jun 9 14:57:55 2026 -0700" name="generator">
+  <meta content="Bikeshed version e0b165ae4, updated Mon Nov 2 15:16:49 2026 -0800" name="generator">
   <link href="https://www.w3.org/TR/webxr-webgpu-binding-1/" rel="canonical">
-  <meta content="395bb2280c52c9874e3b6bb95e53ff0b99f97c5f" name="revision">
+  <meta content="7e7117807463b5ef97b61f8a82ff6ea3fe9c6a9c" name="revision">
   <meta content="dark light" name="color-scheme">
   <link href="https://www.w3.org/StyleSheets/TR/2021/dark.css" media="(prefers-color-scheme: dark)" rel="stylesheet" type="text/css">
   <link href="favicon-32x32.png" rel="icon" sizes="32x32" type="image/png">
@@ -391,14 +391,17 @@ figure.table figcaption:not(.no-marker)::before {
     height: auto;
     max-height: 500px;
     overflow: auto;
+    margin: 0;
     padding: 0.5em 0.75em;
     font: small Helvetica Neue, sans-serif, Droid Sans Fallback;
     background: var(--dfnpanel-bg);
     color: var(--dfnpanel-text);
     border: outset 0.2em;
     white-space: normal; /* in case it's moved into a pre */
+    inset: auto;
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
 }
-.dfn-panel:not(.on) { display: none; }
 .dfn-panel * { margin: 0; padding: 0; text-indent: 0; }
 .dfn-panel > b { display: block; }
 .dfn-panel a { color: var(--dfnpanel-text); }
@@ -418,6 +421,9 @@ figure.table figcaption:not(.no-marker)::before {
 .dfn-panel.activated {
     display: inline-block;
     position: fixed;
+    position-area: none;
+    top: auto;
+    right: auto;
     left: 8px;
     bottom: 2em;
     margin: 0 auto;
@@ -474,7 +480,8 @@ figure.table figcaption:not(.no-marker)::before {
     opacity: 1;
 }
 
-.dfn-paneled[role="button"] { cursor: help; }
+.dfn-paneled { cursor: help; }
+.dfn-paneled > .dfn-panelbutton { all: unset; }
 
 .highlighted {
     animation: target-fade 3s;
@@ -804,7 +811,7 @@ var[data-var-color="6"] { --var-vg: #FFBCF2; }
 </p>
    <h1 class="no-ref p-name" id="title">WebXR/WebGPU Binding Module - Level 1</h1>
    <p id="w3c-state"><a href="https://www.w3.org/standards/types/#ED">Editor’s Draft</a>,
-    <time class="dt-updated" datetime="2026-08-12">12 August 2026</time></p>
+    <time class="dt-updated" datetime="2026-12-15">15 December 2026</time></p>
    <details open>
     <summary>More details about this document</summary>
     <div data-fill-with="spec-metadata">
@@ -1144,6 +1151,12 @@ Using the view descriptor to create render pass attachments:
 <c- a>const</c-> depthView <c- o>=</c-> subImage<c- p>.</c->depthStencilTexture<c- p>.</c->createView<c- p>(</c->viewDesc<c- p>);</c->
 </pre>
    </div>
+   <p class="note" role="note"><span class="marker">NOTE:</span> On a device with <code class="idl"><a data-link-type="idl" href="https://gpuweb.github.io/gpuweb/#core-features-and-limits" id="ref-for-core-features-and-limits">"core-features-and-limits"</a></code>, an author can render linear
+color values into an sRGB attachment view of an <code class="idl"><a data-link-type="idl" href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba8unorm" id="ref-for-dom-gputextureformat-rgba8unorm">"rgba8unorm"</a></code> or
+<code class="idl"><a data-link-type="idl" href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bgra8unorm" id="ref-for-dom-gputextureformat-bgra8unorm">"bgra8unorm"</a></code> color texture. Set <code class="idl"><a data-link-type="idl" href="https://gpuweb.github.io/gpuweb/#dom-gputextureviewdescriptor-format" id="ref-for-dom-gputextureviewdescriptor-format">format</a></code> on the
+descriptor returned by <code class="idl"><a data-link-type="idl" href="#dom-xrgpusubimage-getviewdescriptor" id="ref-for-dom-xrgpusubimage-getviewdescriptor②">getViewDescriptor()</a></code> to the corresponding sRGB format
+before calling <code class="idl"><a data-link-type="idl" href="https://gpuweb.github.io/gpuweb/#dom-gputexture-createview" id="ref-for-dom-gputexture-createview">createView()</a></code>. When using the view as a render attachment, its
+<code class="idl"><a data-link-type="idl" href="https://gpuweb.github.io/gpuweb/#dom-gputextureviewdescriptor-usage" id="ref-for-dom-gputextureviewdescriptor-usage">usage</a></code> can be set to <code>GPUTextureUsage.RENDER_ATTACHMENT</code>.</p>
    <h2 class="heading settled" data-level="5" id="gpu-layer-and-view-creation"><span class="secno">5. </span><span class="content">GPU Layer and View Creation</span><a class="self-link" href="#gpu-layer-and-view-creation"></a></h2>
    <p><span id="layer-creation"></span></p>
    <p>This section defines the binding, initialization dictionaries, and algorithms used to create
@@ -1174,6 +1187,19 @@ integers <var>width</var>, <var>height</var>, <var>arrayLayerCount</var>, and <v
 and <code class="idl"><a data-link-type="idl" href="https://gpuweb.github.io/gpuweb/#typedefdef-gputextureusageflags" id="ref-for-typedefdef-gputextureusageflags①">GPUTextureUsageFlags</a></code> <var>usage</var>, the user agent MUST run the following steps:</p>
     <ol>
      <li data-md>
+      <p>Let <var>viewFormats</var> be an empty sequence.</p>
+     <li data-md>
+      <p>If <var>binding</var>’s <a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device①">device</a>’s <code class="idl"><a data-link-type="idl" href="https://gpuweb.github.io/gpuweb/#dom-gpudevice-features" id="ref-for-dom-gpudevice-features">features</a></code> contains
+<code class="idl"><a data-link-type="idl" href="https://gpuweb.github.io/gpuweb/#core-features-and-limits" id="ref-for-core-features-and-limits①">"core-features-and-limits"</a></code>:</p>
+      <ol>
+       <li data-md>
+        <p>If <var>format</var> is <code class="idl"><a data-link-type="idl" href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba8unorm" id="ref-for-dom-gputextureformat-rgba8unorm①">"rgba8unorm"</a></code>, set <var>viewFormats</var> to a sequence containing
+<code class="idl"><a data-link-type="idl" href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba8unorm-srgb" id="ref-for-dom-gputextureformat-rgba8unorm-srgb">"rgba8unorm-srgb"</a></code>.</p>
+       <li data-md>
+        <p>Otherwise, if <var>format</var> is <code class="idl"><a data-link-type="idl" href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bgra8unorm" id="ref-for-dom-gputextureformat-bgra8unorm①">"bgra8unorm"</a></code>, set <var>viewFormats</var> to a sequence
+containing <code class="idl"><a data-link-type="idl" href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bgra8unorm-srgb" id="ref-for-dom-gputextureformat-bgra8unorm-srgb">"bgra8unorm-srgb"</a></code>.</p>
+      </ol>
+     <li data-md>
       <p>Let <var>descriptor</var> be a new <code class="idl"><a data-link-type="idl" href="https://gpuweb.github.io/gpuweb/#gputexturedescriptor" id="ref-for-gputexturedescriptor①">GPUTextureDescriptor</a></code> with the following members:</p>
       <ul>
        <li data-md>
@@ -1189,11 +1215,11 @@ and <code class="idl"><a data-link-type="idl" href="https://gpuweb.github.io/gpu
        <li data-md>
         <p><code class="idl"><a data-link-type="idl" href="https://gpuweb.github.io/gpuweb/#dom-gputexturedescriptor-usage" id="ref-for-dom-gputexturedescriptor-usage③">usage</a></code> set to <var>usage</var>.</p>
        <li data-md>
-        <p><code class="idl"><a data-link-type="idl" href="https://gpuweb.github.io/gpuweb/#dom-gputexturedescriptor-viewformats" id="ref-for-dom-gputexturedescriptor-viewformats">viewFormats</a></code> set to an empty sequence.</p>
+        <p><code class="idl"><a data-link-type="idl" href="https://gpuweb.github.io/gpuweb/#dom-gputexturedescriptor-viewformats" id="ref-for-dom-gputexturedescriptor-viewformats">viewFormats</a></code> set to <var>viewFormats</var>.</p>
       </ul>
      <li data-md>
       <p>If <var>descriptor</var> would not satisfy the validation requirements for
-<code class="idl"><a data-link-type="idl" href="https://gpuweb.github.io/gpuweb/#dom-gpudevice-createtexture" id="ref-for-dom-gpudevice-createtexture①">createTexture()</a></code> when invoked on <var>binding</var>’s <a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device①">device</a>, throw a
+<code class="idl"><a data-link-type="idl" href="https://gpuweb.github.io/gpuweb/#dom-gpudevice-createtexture" id="ref-for-dom-gpudevice-createtexture①">createTexture()</a></code> when invoked on <var>binding</var>’s <a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device②">device</a>, throw a
 <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#notsupportederror" id="ref-for-notsupportederror">NotSupportedError</a></code> <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#idl-DOMException" id="ref-for-idl-DOMException">DOMException</a></code>.</p>
      <li data-md>
       <p>Return <var>descriptor</var>.</p>
@@ -1216,15 +1242,15 @@ application and the <a data-link-type="dfn" href="https://immersive-web.github.i
        <li data-md>
         <p>Let <var>textureSet</var> be a new <a data-link-type="dfn" href="#webgpu-layer-texture-set" id="ref-for-webgpu-layer-texture-set">WebGPU layer texture set</a>.</p>
        <li data-md>
-        <p>Allocate <var>textureSet</var>’s color resource using <var>binding</var>’s <a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device②">device</a> with the
+        <p>Allocate <var>textureSet</var>’s color resource using <var>binding</var>’s <a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device③">device</a> with the
 storage properties described by <var>colorDescriptor</var>.</p>
        <li data-md>
         <p>If <var>depthStencilDescriptor</var> is not <code>null</code>, allocate <var>textureSet</var>’s depth-stencil resource
-using <var>binding</var>’s <a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device③">device</a> with the storage properties described by
+using <var>binding</var>’s <a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device④">device</a> with the storage properties described by
 <var>depthStencilDescriptor</var>. Otherwise, set its depth-stencil resource to <code>null</code>.</p>
        <li data-md>
         <p>If <var>motionVectorDescriptor</var> is not <code>null</code>, allocate <var>textureSet</var>’s motion vector resource
-using <var>binding</var>’s <a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device④">device</a> with the storage properties described by
+using <var>binding</var>’s <a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device⑤">device</a> with the storage properties described by
 <var>motionVectorDescriptor</var>. Otherwise, set its motion vector resource to <code>null</code>.</p>
        <li data-md>
         <p>If the user agent was unable to allocate any resource for <var>textureSet</var>, release every
@@ -1380,7 +1406,7 @@ include the last such submission.</p>
    </ul>
    <p>The formats listed above are the only formats that can be used for layer creation. User agents MUST
 NOT accept formats outside of these lists. A listed format can still be rejected when it does not
-satisfy the WebGPU feature or usage requirements of the <a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device⑤">device</a>.</p>
+satisfy the WebGPU feature or usage requirements of the <a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device⑥">device</a>.</p>
    <h3 class="heading settled" data-level="5.3" id="xrgpuprojectionlayerinit"><span class="secno">5.3. </span><span class="content">XRGPUProjectionLayerInit</span><a class="self-link" href="#xrgpuprojectionlayerinit"></a></h3>
    <p>The <code class="idl"><a data-link-type="idl" href="#dictdef-xrgpuprojectionlayerinit" id="ref-for-dictdef-xrgpuprojectionlayerinit">XRGPUProjectionLayerInit</a></code> dictionary is used to configure projection layers created with <code class="idl"><a data-link-type="idl" href="#dom-xrgpubinding-createprojectionlayer" id="ref-for-dom-xrgpubinding-createprojectionlayer">createProjectionLayer()</a></code>.</p>
 <pre class="def highlight idl"><c- b>dictionary</c-> <dfn class="dfn-paneled idl-code" data-dfn-type="dictionary" data-export id="dictdef-xrgpuprojectionlayerinit"><code><c- g>XRGPUProjectionLayerInit</c-></code></dfn> {
@@ -1495,7 +1521,7 @@ dimensions of each cube face and MUST be equal.</p>
 </pre>
    <p>Each <code class="idl"><a data-link-type="idl" href="#xrgpubinding" id="ref-for-xrgpubinding①②">XRGPUBinding</a></code> has an associated <dfn class="dfn-paneled" data-dfn-for="XRGPUBinding" data-dfn-type="dfn" data-noexport id="xrgpubinding-session">session</dfn> which is the <code class="idl"><a data-link-type="idl" href="https://immersive-web.github.io/webxr/#xrsession" id="ref-for-xrsession④">XRSession</a></code> it was created with, and an associated <dfn class="dfn-paneled" data-dfn-for="XRGPUBinding" data-dfn-type="dfn" data-noexport id="xrgpubinding-device">device</dfn> which is the <code class="idl"><a data-link-type="idl" href="https://gpuweb.github.io/gpuweb/#gpudevice" id="ref-for-gpudevice⑧">GPUDevice</a></code> it was created with.</p>
    <p class="note" role="note"><span class="marker">NOTE:</span> A <a data-link-type="dfn" href="#webgpu-backed-layer" id="ref-for-webgpu-backed-layer①①">WebGPU-backed layer</a> can be used with any <code class="idl"><a data-link-type="idl" href="#xrgpubinding" id="ref-for-xrgpubinding①③">XRGPUBinding</a></code> that has the same
-<a data-link-type="dfn" href="#xrgpubinding-session" id="ref-for-xrgpubinding-session">session</a> and <a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device⑥">device</a> as the binding that created the layer.</p>
+<a data-link-type="dfn" href="#xrgpubinding-session" id="ref-for-xrgpubinding-session">session</a> and <a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device⑦">device</a> as the binding that created the layer.</p>
    <p><span id="xrgpubinding-constructor"></span></p>
    <div class="algorithm" data-algorithm="construct XRGPUBinding">
     <p>The <dfn class="dfn-paneled idl-code" data-dfn-for="XRGPUBinding" data-dfn-type="constructor" data-export data-lt="XRGPUBinding(session, device)|constructor(session, device)" id="dom-xrgpubinding-xrgpubinding"><code>XRGPUBinding(<var>session</var>, <var>device</var>)</code></dfn> constructor MUST perform the following steps when invoked:</p>
@@ -1513,7 +1539,7 @@ dimensions of each cube face and MUST be equal.</p>
      <li data-md>
       <p>Set <var>binding</var>’s <a data-link-type="dfn" href="#xrgpubinding-session" id="ref-for-xrgpubinding-session①">session</a> to <var>session</var>.</p>
      <li data-md>
-      <p>Set <var>binding</var>’s <a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device⑦">device</a> to <var>device</var>.</p>
+      <p>Set <var>binding</var>’s <a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device⑧">device</a> to <var>device</var>.</p>
      <li data-md>
       <p>Return <var>binding</var>.</p>
     </ol>
@@ -1577,7 +1603,7 @@ steps:</p>
      <li data-md>
       <p>Let <var>session</var> be <var>binding</var>’s <a data-link-type="dfn" href="#xrgpubinding-session" id="ref-for-xrgpubinding-session②">session</a>.</p>
      <li data-md>
-      <p>Let <var>device</var> be <var>binding</var>’s <a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device⑧">device</a>.</p>
+      <p>Let <var>device</var> be <var>binding</var>’s <a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device⑨">device</a>.</p>
      <li data-md>
       <p>If <var>session</var> has <a data-link-type="dfn" href="https://immersive-web.github.io/webxr/#dom-xrsession-ended" id="ref-for-dom-xrsession-ended①">ended</a>, throw an <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#invalidstateerror" id="ref-for-invalidstateerror⑥">InvalidStateError</a></code> <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#idl-DOMException" id="ref-for-idl-DOMException⑧">DOMException</a></code>.</p>
      <li data-md>
@@ -1711,7 +1737,7 @@ run the following steps:</p>
       <p>If <var>binding</var>’s <a data-link-type="dfn" href="#xrgpubinding-session" id="ref-for-xrgpubinding-session③">session</a> has <a data-link-type="dfn" href="https://immersive-web.github.io/webxr/#dom-xrsession-ended" id="ref-for-dom-xrsession-ended②">ended</a>, throw an <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#invalidstateerror" id="ref-for-invalidstateerror⑧">InvalidStateError</a></code>
 <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#idl-DOMException" id="ref-for-idl-DOMException①②">DOMException</a></code>.</p>
      <li data-md>
-      <p>If <var>binding</var>’s <a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device⑨">device</a> has been <a data-link-type="dfn" href="https://gpuweb.github.io/gpuweb/#destroyed" id="ref-for-destroyed③">destroyed</a>, throw an <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#invalidstateerror" id="ref-for-invalidstateerror⑨">InvalidStateError</a></code>
+      <p>If <var>binding</var>’s <a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device①⓪">device</a> has been <a data-link-type="dfn" href="https://gpuweb.github.io/gpuweb/#destroyed" id="ref-for-destroyed③">destroyed</a>, throw an <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#invalidstateerror" id="ref-for-invalidstateerror⑨">InvalidStateError</a></code>
 <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#idl-DOMException" id="ref-for-idl-DOMException①③">DOMException</a></code>.</p>
      <li data-md>
       <p>If the <a data-link-type="dfn" href="https://immersive-web.github.io/layers/#feature-descriptor-layers" id="ref-for-feature-descriptor-layers">layers</a> <a data-link-type="dfn" href="https://immersive-web.github.io/webxr/#feature-descriptor" id="ref-for-feature-descriptor①①">feature descriptor</a> is not enabled for <var>binding</var>’s
@@ -1787,7 +1813,7 @@ with <var>binding</var>, <var>width</var>, <var>height</var>, <var>arrayLayerCou
       <p>Run <a data-link-type="dfn" href="https://immersive-web.github.io/layers/#setting-the-space-on-a-layer" id="ref-for-setting-the-space-on-a-layer">setting the space on a layer</a> with <var>init</var>’s <code class="idl"><a data-link-type="idl" href="#dom-xrgpulayerinit-space" id="ref-for-dom-xrgpulayerinit-space②">space</a></code> and <var>layer</var>.</p>
      <li data-md>
       <p>Set <var>layer</var>’s <a data-link-type="dfn" href="#xrcompositionlayer-webgpu-device" id="ref-for-xrcompositionlayer-webgpu-device③">WebGPU device</a> to <var>binding</var>’s
-<a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device①⓪">device</a>.</p>
+<a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device①①">device</a>.</p>
      <li data-md>
       <p>Set <var>layer</var>’s <code class="idl"><a data-link-type="idl" href="https://immersive-web.github.io/layers/#dom-xrcompositionlayer-layout" id="ref-for-dom-xrcompositionlayer-layout①">layout</a></code> to <var>init</var>’s <code class="idl"><a data-link-type="idl" href="#dom-xrgpulayerinit-layout" id="ref-for-dom-xrgpulayerinit-layout②">layout</a></code>.</p>
      <li data-md>
@@ -1986,9 +2012,9 @@ steps:</p>
 <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#idl-DOMException" id="ref-for-idl-DOMException②⓪">DOMException</a></code>.</p>
      <li data-md>
       <p>If <var>layer</var>’s <a data-link-type="dfn" href="#xrcompositionlayer-webgpu-device" id="ref-for-xrcompositionlayer-webgpu-device④">WebGPU device</a> is not <var>binding</var>’s
-<a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device①①">device</a>, throw an <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#invalidstateerror" id="ref-for-invalidstateerror①④">InvalidStateError</a></code> <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#idl-DOMException" id="ref-for-idl-DOMException②①">DOMException</a></code>.</p>
+<a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device①②">device</a>, throw an <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#invalidstateerror" id="ref-for-invalidstateerror①④">InvalidStateError</a></code> <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#idl-DOMException" id="ref-for-idl-DOMException②①">DOMException</a></code>.</p>
      <li data-md>
-      <p>If <var>binding</var>’s <a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device①②">device</a> has been <a data-link-type="dfn" href="https://gpuweb.github.io/gpuweb/#destroyed" id="ref-for-destroyed④">destroyed</a>, throw an <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#invalidstateerror" id="ref-for-invalidstateerror①⑤">InvalidStateError</a></code>
+      <p>If <var>binding</var>’s <a data-link-type="dfn" href="#xrgpubinding-device" id="ref-for-xrgpubinding-device①③">device</a> has been <a data-link-type="dfn" href="https://gpuweb.github.io/gpuweb/#destroyed" id="ref-for-destroyed④">destroyed</a>, throw an <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#invalidstateerror" id="ref-for-invalidstateerror①⑤">InvalidStateError</a></code>
 <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#idl-DOMException" id="ref-for-idl-DOMException②②">DOMException</a></code>.</p>
      <li data-md>
       <p>If <var>frame</var>’s <a data-link-type="dfn" href="https://immersive-web.github.io/webxr/#dom-xrframe-session" id="ref-for-dom-xrframe-session">session</a> is not <var>session</var>, throw an <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#invalidstateerror" id="ref-for-invalidstateerror①⑥">InvalidStateError</a></code>
@@ -2144,7 +2170,7 @@ If the <a data-link-type="dfn" href="https://immersive-web.github.io/layers/#fea
 For an <code class="idl"><a data-link-type="idl" href="https://immersive-web.github.io/layers/#xrprojectionlayer" id="ref-for-xrprojectionlayer①③">XRProjectionLayer</a></code> whose <a data-link-type="dfn" href="#motion-vector-texture-descriptor" id="ref-for-motion-vector-texture-descriptor①⓪">motion vector texture descriptor</a> is not <code>null</code>, the <a data-link-type="dfn" href="https://immersive-web.github.io/webxr/#xr-compositor" id="ref-for-xr-compositor①②">XR Compositor</a> MUST make use of depth values and <code class="idl"><a data-link-type="idl" href="https://immersive-web.github.io/layers/#dom-xrprojectionlayer-ignoredepthvalues" id="ref-for-dom-xrprojectionlayer-ignoredepthvalues③">ignoreDepthValues</a></code> MUST be set to <code>false</code>.</p>
    <p>An <code class="idl"><a data-link-type="idl" href="https://immersive-web.github.io/layers/#xrprojectionlayer" id="ref-for-xrprojectionlayer①④">XRProjectionLayer</a></code> participates in <a data-link-type="dfn" href="#space-warp" id="ref-for-space-warp③">space warp</a> only when its <a data-link-type="dfn" href="#motion-vector-texture-descriptor" id="ref-for-motion-vector-texture-descriptor①①">motion vector texture descriptor</a> is not <code>null</code>. Such a descriptor is allocated only when the <a data-link-type="dfn" href="https://immersive-web.github.io/layers/#feature-descriptor-space-warp" id="ref-for-feature-descriptor-space-warp①⓪">space-warp</a> <a data-link-type="dfn" href="https://immersive-web.github.io/webxr/#feature-descriptor" id="ref-for-feature-descriptor①⑥">feature descriptor</a> is enabled and the layer was created with an <code class="idl"><a data-link-type="idl" href="#dom-xrgpuprojectionlayerinit-depthstencilformat" id="ref-for-dom-xrgpuprojectionlayerinit-depthstencilformat⑦">depthStencilFormat</a></code> that is present and is not <code class="idl"><a data-link-type="idl" href="https://gpuweb.github.io/gpuweb/#dom-gputextureformat-stencil8" id="ref-for-dom-gputextureformat-stencil8④">"stencil8"</a></code>. For each <code class="idl"><a data-link-type="idl" href="#xrgpusubimage" id="ref-for-xrgpusubimage①②">XRGPUSubImage</a></code> obtained from such a layer, the experience SHOULD render representative depth values into the <code class="idl"><a data-link-type="idl" href="#dom-xrgpusubimage-depthstenciltexture" id="ref-for-dom-xrgpusubimage-depthstenciltexture⑥">depthStencilTexture</a></code>.
 When the <code class="idl"><a data-link-type="idl" href="#dom-xrgpusubimage-motionvectortexture" id="ref-for-dom-xrgpusubimage-motionvectortexture⑧">motionVectorTexture</a></code> is not <code>null</code>, the <code class="idl"><a data-link-type="idl" href="#dom-xrgpusubimage-depthstenciltexture" id="ref-for-dom-xrgpusubimage-depthstenciltexture⑦">depthStencilTexture</a></code> MUST also not be <code>null</code>, and the two textures MUST have the same dimensions, which MAY be different from the dimensions of the <code class="idl"><a data-link-type="idl" href="#dom-xrgpusubimage-colortexture" id="ref-for-dom-xrgpusubimage-colortexture⑧">colorTexture</a></code>.
-For such a subimage, authors SHOULD render depth/stencil and motion vector information to the full extent of the texture view selected by <code class="idl"><a data-link-type="idl" href="#dom-xrgpusubimage-getviewdescriptor" id="ref-for-dom-xrgpusubimage-getviewdescriptor②">getViewDescriptor()</a></code>, rather than to the <code class="idl"><a data-link-type="idl" href="https://immersive-web.github.io/layers/#dom-xrsubimage-viewport" id="ref-for-dom-xrsubimage-viewport⑤">viewport</a></code>.</p>
+For such a subimage, authors SHOULD render depth/stencil and motion vector information to the full extent of the texture view selected by <code class="idl"><a data-link-type="idl" href="#dom-xrgpusubimage-getviewdescriptor" id="ref-for-dom-xrgpusubimage-getviewdescriptor③">getViewDescriptor()</a></code>, rather than to the <code class="idl"><a data-link-type="idl" href="https://immersive-web.github.io/layers/#dom-xrsubimage-viewport" id="ref-for-dom-xrsubimage-viewport⑤">viewport</a></code>.</p>
    <p class="note" role="note"><span class="marker">NOTE:</span> Since the depth/stencil and motion vector attachments can have different dimensions than the color attachment, they are not intended to be attached to the render pass used to render into the <code class="idl"><a data-link-type="idl" href="#dom-xrgpusubimage-colortexture" id="ref-for-dom-xrgpusubimage-colortexture⑨">colorTexture</a></code>.
 Authors SHOULD render depth/stencil and motion vector information separately at their attachment dimensions.</p>
    <p>When the <code class="idl"><a data-link-type="idl" href="#dom-xrgpusubimage-motionvectortexture" id="ref-for-dom-xrgpusubimage-motionvectortexture⑨">motionVectorTexture</a></code> is not <code>null</code>, it MUST be in <code>"rgba16float"</code> format. For such a texture, the author SHOULD fill in the RG components with the 2D screen-space motion vector for that area, expressed as a delta in Normalized Device Coordinates between the current frame and the previous frame. The motion vector is computed as <code>(currentClipPos / currentW) - (prevClipPos / prevW)</code>, where <code>currentClipPos</code> and <code>prevClipPos</code> are the clip space positions of the fragment in the current and previous frames, respectively. The red channel corresponds to the delta in X, and the green channel corresponds to the delta in Y. The blue channel MAY contain the delta in Z depth, and the alpha channel is unused.</p>
@@ -2355,7 +2381,12 @@ Authors SHOULD render depth/stencil and motion vector information separately at 
     <a data-link-type="biblio">[WEBGPU]</a> defines the following terms:
     <ul>
      <li><span class="dfn-paneled" id="995dc9d3">"2d"</span>
+     <li><span class="dfn-paneled" id="ead34b1d">"bgra8unorm"</span>
+     <li><span class="dfn-paneled" id="20a34d0c">"bgra8unorm-srgb"</span>
+     <li><span class="dfn-paneled" id="d61bd399">"core-features-and-limits"</span>
      <li><span class="dfn-paneled" id="58ebc398">"rgba16float"</span>
+     <li><span class="dfn-paneled" id="087d71fe">"rgba8unorm"</span>
+     <li><span class="dfn-paneled" id="966ad86a">"rgba8unorm-srgb"</span>
      <li><span class="dfn-paneled" id="d31c3e55">"stencil8"</span>
      <li><span class="dfn-paneled" id="6d405743">GPUAdapter</span>
      <li><span class="dfn-paneled" id="189809f1">GPUDevice</span>
@@ -2368,17 +2399,21 @@ Authors SHOULD render depth/stencil and motion vector information separately at 
      <li><span class="dfn-paneled" id="5e5bb7a5">GPUTextureUsageFlags</span>
      <li><span class="dfn-paneled" id="9499f715">GPUTextureViewDescriptor</span>
      <li><span class="dfn-paneled" id="b815ee18">createTexture(descriptor)</span>
+     <li><span class="dfn-paneled" id="279e00ee">createView()</span>
      <li><span class="dfn-paneled" id="d0afd913">destroy()</span>
      <li><span class="dfn-paneled" id="10b224ac">destroyed</span>
      <li><span class="dfn-paneled" id="310f36fe">dimension</span>
-     <li><span class="dfn-paneled" id="ab4564c7">format</span>
+     <li><span class="dfn-paneled" id="fc78575e">features</span>
+     <li><span class="dfn-paneled" id="ab4564c7">format <small>(for GPUTextureDescriptor)</small></span>
+     <li><span class="dfn-paneled" id="0d314a52">format <small>(for GPUTextureViewDescriptor)</small></span>
      <li><span class="dfn-paneled" id="a2601909">limits</span>
      <li><span class="dfn-paneled" id="523c9bca">maxTextureDimension2D</span>
      <li><span class="dfn-paneled" id="f9bd1686">mipLevelCount</span>
      <li><span class="dfn-paneled" id="38963366">sampleCount</span>
      <li><span class="dfn-paneled" id="003fb339">size</span>
      <li><span class="dfn-paneled" id="b1b9cb03">submit(commandBuffers)</span>
-     <li><span class="dfn-paneled" id="69b66b92">usage</span>
+     <li><span class="dfn-paneled" id="69b66b92">usage <small>(for GPUTextureDescriptor)</small></span>
+     <li><span class="dfn-paneled" id="b8a8eed0">usage <small>(for GPUTextureViewDescriptor)</small></span>
      <li><span class="dfn-paneled" id="48d3d4a5">viewFormats</span>
     </ul>
    <li>
@@ -2792,7 +2827,9 @@ let dfnPanelData = {
 "02b5fbb3": {"dfnID":"02b5fbb3","dfnText":"GPURequestAdapterOptions","external":true,"refSections":[{"refs":[{"id":"ref-for-dictdef-gpurequestadapteroptions"}],"title":"2.2. GPUAdapter Integration"}],"url":"https://gpuweb.github.io/gpuweb/#dictdef-gpurequestadapteroptions"},
 "07e510af": {"dfnID":"07e510af","dfnText":"GPUTextureFormat","external":true,"refSections":[{"refs":[{"id":"ref-for-enumdef-gputextureformat"}],"title":"1.1. Terminology"},{"refs":[{"id":"ref-for-enumdef-gputextureformat\u2460"}],"title":"5.1. Texture allocation"},{"refs":[{"id":"ref-for-enumdef-gputextureformat\u2461"},{"id":"ref-for-enumdef-gputextureformat\u2462"},{"id":"ref-for-enumdef-gputextureformat\u2463"},{"id":"ref-for-enumdef-gputextureformat\u2464"}],"title":"5.3. XRGPUProjectionLayerInit"},{"refs":[{"id":"ref-for-enumdef-gputextureformat\u2465"},{"id":"ref-for-enumdef-gputextureformat\u2466"},{"id":"ref-for-enumdef-gputextureformat\u2467"},{"id":"ref-for-enumdef-gputextureformat\u2468"}],"title":"5.4. XRGPULayerInit"},{"refs":[{"id":"ref-for-enumdef-gputextureformat\u2460\u24ea"},{"id":"ref-for-enumdef-gputextureformat\u2460\u2460"},{"id":"ref-for-enumdef-gputextureformat\u2460\u2461"}],"title":"5.9. XRGPUBinding"}],"url":"https://gpuweb.github.io/gpuweb/#enumdef-gputextureformat"},
 "08220684": {"dfnID":"08220684","dfnText":"GPUTextureDescriptor","external":true,"refSections":[{"refs":[{"id":"ref-for-gputexturedescriptor"},{"id":"ref-for-gputexturedescriptor\u2460"},{"id":"ref-for-gputexturedescriptor\u2461"},{"id":"ref-for-gputexturedescriptor\u2462"},{"id":"ref-for-gputexturedescriptor\u2463"}],"title":"5.1. Texture allocation"}],"url":"https://gpuweb.github.io/gpuweb/#gputexturedescriptor"},
+"087d71fe": {"dfnID":"087d71fe","dfnText":"\"rgba8unorm\"","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-gputextureformat-rgba8unorm"}],"title":"4.1.2. getViewDescriptor"},{"refs":[{"id":"ref-for-dom-gputextureformat-rgba8unorm\u2460"}],"title":"5.1. Texture allocation"}],"url":"https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba8unorm"},
 "0b566548": {"dfnID":"0b566548","dfnText":"XRSpace","external":true,"refSections":[{"refs":[{"id":"ref-for-xrspace"},{"id":"ref-for-xrspace\u2460"}],"title":"5.4. XRGPULayerInit"},{"refs":[{"id":"ref-for-xrspace\u2461"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/webxr/#xrspace"},
+"0d314a52": {"dfnID":"0d314a52","dfnText":"format (for GPUTextureViewDescriptor)","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-gputextureviewdescriptor-format"}],"title":"4.1.2. getViewDescriptor"}],"url":"https://gpuweb.github.io/gpuweb/#dom-gputextureviewdescriptor-format"},
 "10b224ac": {"dfnID":"10b224ac","dfnText":"destroyed","external":true,"refSections":[{"refs":[{"id":"ref-for-destroyed"}],"title":"5.1. Texture allocation"},{"refs":[{"id":"ref-for-destroyed\u2460"},{"id":"ref-for-destroyed\u2461"},{"id":"ref-for-destroyed\u2462"},{"id":"ref-for-destroyed\u2463"}],"title":"5.9. XRGPUBinding"}],"url":"https://gpuweb.github.io/gpuweb/#destroyed"},
 "11b16eae": {"dfnID":"11b16eae","dfnText":"layout","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-xrcompositionlayer-layout"},{"id":"ref-for-dom-xrcompositionlayer-layout\u2460"},{"id":"ref-for-dom-xrcompositionlayer-layout\u2461"},{"id":"ref-for-dom-xrcompositionlayer-layout\u2462"},{"id":"ref-for-dom-xrcompositionlayer-layout\u2463"},{"id":"ref-for-dom-xrcompositionlayer-layout\u2464"},{"id":"ref-for-dom-xrcompositionlayer-layout\u2465"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/layers/#dom-xrcompositionlayer-layout"},
 "11b80068": {"dfnID":"11b80068","dfnText":"centralHorizontalAngle","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-xrequirectlayer-centralhorizontalangle"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/layers/#dom-xrequirectlayer-centralhorizontalangle"},
@@ -2804,6 +2841,8 @@ let dfnPanelData = {
 "1e258aaa": {"dfnID":"1e258aaa","dfnText":"requestAnimationFrame(callback)","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-xrsession-requestanimationframe"}],"title":"1.2. Application flow"},{"refs":[{"id":"ref-for-dom-xrsession-requestanimationframe\u2460"}],"title":"6. Space Warp"}],"url":"https://immersive-web.github.io/webxr/#dom-xrsession-requestanimationframe"},
 "1fd3ba1b": {"dfnID":"1fd3ba1b","dfnText":"mipLevels","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-xrcompositionlayer-miplevels"}],"title":"5.1. Texture allocation"},{"refs":[{"id":"ref-for-dom-xrcompositionlayer-miplevels\u2460"}],"title":"5.4. XRGPULayerInit"},{"refs":[{"id":"ref-for-dom-xrcompositionlayer-miplevels\u2461"},{"id":"ref-for-dom-xrcompositionlayer-miplevels\u2462"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/layers/#dom-xrcompositionlayer-miplevels"},
 "206d8c97": {"dfnID":"206d8c97","dfnText":"space (for XRCubeLayer)","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-xrcubelayer-space"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/layers/#dom-xrcubelayer-space"},
+"20a34d0c": {"dfnID":"20a34d0c","dfnText":"\"bgra8unorm-srgb\"","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-gputextureformat-bgra8unorm-srgb"}],"title":"5.1. Texture allocation"}],"url":"https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bgra8unorm-srgb"},
+"279e00ee": {"dfnID":"279e00ee","dfnText":"createView()","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-gputexture-createview"}],"title":"4.1.2. getViewDescriptor"}],"url":"https://gpuweb.github.io/gpuweb/#dom-gputexture-createview"},
 "2bc3d13f": {"dfnID":"2bc3d13f","dfnText":"\"none\"","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-xreye-none"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/webxr/#dom-xreye-none"},
 "2cdf537d": {"dfnID":"2cdf537d","dfnText":"\"viewer\"","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-xrreferencespacetype-viewer"},{"id":"ref-for-dom-xrreferencespacetype-viewer\u2460"},{"id":"ref-for-dom-xrreferencespacetype-viewer\u2461"},{"id":"ref-for-dom-xrreferencespacetype-viewer\u2462"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/webxr/#dom-xrreferencespacetype-viewer"},
 "2d75b7ec": {"dfnID":"2d75b7ec","dfnText":"XRReferenceSpace","external":true,"refSections":[{"refs":[{"id":"ref-for-xrreferencespace"},{"id":"ref-for-xrreferencespace\u2460"},{"id":"ref-for-xrreferencespace\u2461"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/webxr/#xrreferencespace"},
@@ -2837,7 +2876,7 @@ let dfnPanelData = {
 "5e5bb7a5": {"dfnID":"5e5bb7a5","dfnText":"GPUTextureUsageFlags","external":true,"refSections":[{"refs":[{"id":"ref-for-typedefdef-gputextureusageflags"}],"title":"1.1. Terminology"},{"refs":[{"id":"ref-for-typedefdef-gputextureusageflags\u2460"}],"title":"5.1. Texture allocation"},{"refs":[{"id":"ref-for-typedefdef-gputextureusageflags\u2461"},{"id":"ref-for-typedefdef-gputextureusageflags\u2462"}],"title":"5.3. XRGPUProjectionLayerInit"},{"refs":[{"id":"ref-for-typedefdef-gputextureusageflags\u2463"},{"id":"ref-for-typedefdef-gputextureusageflags\u2464"}],"title":"5.4. XRGPULayerInit"}],"url":"https://gpuweb.github.io/gpuweb/#typedefdef-gputextureusageflags"},
 "640263ee": {"dfnID":"640263ee","dfnText":"width","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-xrquadlayer-width"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/layers/#dom-xrquadlayer-width"},
 "649608b9": {"dfnID":"649608b9","dfnText":"list","external":true,"refSections":[{"refs":[{"id":"ref-for-list"},{"id":"ref-for-list\u2460"}],"title":"5.1. Texture allocation"}],"url":"https://infra.spec.whatwg.org/#list"},
-"69b66b92": {"dfnID":"69b66b92","dfnText":"usage","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-gputexturedescriptor-usage"},{"id":"ref-for-dom-gputexturedescriptor-usage\u2460"},{"id":"ref-for-dom-gputexturedescriptor-usage\u2461"}],"title":"4.1.1. Attributes"},{"refs":[{"id":"ref-for-dom-gputexturedescriptor-usage\u2462"}],"title":"5.1. Texture allocation"}],"url":"https://gpuweb.github.io/gpuweb/#dom-gputexturedescriptor-usage"},
+"69b66b92": {"dfnID":"69b66b92","dfnText":"usage (for GPUTextureDescriptor)","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-gputexturedescriptor-usage"},{"id":"ref-for-dom-gputexturedescriptor-usage\u2460"},{"id":"ref-for-dom-gputexturedescriptor-usage\u2461"}],"title":"4.1.1. Attributes"},{"refs":[{"id":"ref-for-dom-gputexturedescriptor-usage\u2462"}],"title":"5.1. Texture allocation"}],"url":"https://gpuweb.github.io/gpuweb/#dom-gputexturedescriptor-usage"},
 "6b0b56e4": {"dfnID":"6b0b56e4","dfnText":"updateRenderState()","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-xrsession-updaterenderstate"}],"title":"1.2. Application flow"},{"refs":[{"id":"ref-for-dom-xrsession-updaterenderstate\u2460"}],"title":"2.1. Feature Descriptor"}],"url":"https://immersive-web.github.io/webxr/#dom-xrsession-updaterenderstate"},
 "6d405743": {"dfnID":"6d405743","dfnText":"GPUAdapter","external":true,"refSections":[{"refs":[{"id":"ref-for-gpuadapter"}],"title":"1.1. Terminology"},{"refs":[{"id":"ref-for-gpuadapter\u2460"}],"title":"1.2. Application flow"},{"refs":[{"id":"ref-for-gpuadapter\u2461"},{"id":"ref-for-gpuadapter\u2462"},{"id":"ref-for-gpuadapter\u2463"},{"id":"ref-for-gpuadapter\u2464"},{"id":"ref-for-gpuadapter\u2465"}],"title":"2.2. GPUAdapter Integration"}],"url":"https://gpuweb.github.io/gpuweb/#gpuadapter"},
 "6e1d6ac8": {"dfnID":"6e1d6ac8","dfnText":"ignoreDepthValues","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-xrprojectionlayer-ignoredepthvalues"},{"id":"ref-for-dom-xrprojectionlayer-ignoredepthvalues\u2460"},{"id":"ref-for-dom-xrprojectionlayer-ignoredepthvalues\u2461"}],"title":"5.9. XRGPUBinding"},{"refs":[{"id":"ref-for-dom-xrprojectionlayer-ignoredepthvalues\u2462"}],"title":"6. Space Warp"}],"url":"https://immersive-web.github.io/layers/#dom-xrprojectionlayer-ignoredepthvalues"},
@@ -2857,6 +2896,7 @@ let dfnPanelData = {
 "8c800cdf": {"dfnID":"8c800cdf","dfnText":"double","external":true,"refSections":[{"refs":[{"id":"ref-for-idl-double"}],"title":"5.3. XRGPUProjectionLayerInit"},{"refs":[{"id":"ref-for-idl-double\u2460"}],"title":"5.9. XRGPUBinding"}],"url":"https://webidl.spec.whatwg.org/#idl-double"},
 "92c5273d": {"dfnID":"92c5273d","dfnText":"setting the space on a layer","external":true,"refSections":[{"refs":[{"id":"ref-for-setting-the-space-on-a-layer"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/layers/#setting-the-space-on-a-layer"},
 "9499f715": {"dfnID":"9499f715","dfnText":"GPUTextureViewDescriptor","external":true,"refSections":[{"refs":[{"id":"ref-for-dictdef-gputextureviewdescriptor"}],"title":"1.1. Terminology"},{"refs":[{"id":"ref-for-dictdef-gputextureviewdescriptor\u2460"},{"id":"ref-for-dictdef-gputextureviewdescriptor\u2461"}],"title":"4.1. XRGPUSubImage"},{"refs":[{"id":"ref-for-dictdef-gputextureviewdescriptor\u2462"},{"id":"ref-for-dictdef-gputextureviewdescriptor\u2463"}],"title":"4.1.2. getViewDescriptor"}],"url":"https://gpuweb.github.io/gpuweb/#dictdef-gputextureviewdescriptor"},
+"966ad86a": {"dfnID":"966ad86a","dfnText":"\"rgba8unorm-srgb\"","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-gputextureformat-rgba8unorm-srgb"}],"title":"5.1. Texture allocation"}],"url":"https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba8unorm-srgb"},
 "9901f776": {"dfnID":"9901f776","dfnText":"XRWebGLBinding","external":true,"refSections":[{"refs":[{"id":"ref-for-xrwebglbinding"}],"title":"1.1. Terminology"},{"refs":[{"id":"ref-for-xrwebglbinding\u2460"}],"title":"2.1. Feature Descriptor"}],"url":"https://immersive-web.github.io/layers/#xrwebglbinding"},
 "995dc9d3": {"dfnID":"995dc9d3","dfnText":"\"2d\"","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-gputexturedimension-2d"}],"title":"5.1. Texture allocation"}],"url":"https://gpuweb.github.io/gpuweb/#dom-gputexturedimension-2d"},
 "9b77a1fa": {"dfnID":"9b77a1fa","dfnText":"transform (for XRCylinderLayer)","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-xrcylinderlayer-transform"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/layers/#dom-xrcylinderlayer-transform"},
@@ -2870,7 +2910,7 @@ let dfnPanelData = {
 "a6894dbc": {"dfnID":"a6894dbc","dfnText":"XRView","external":true,"refSections":[{"refs":[{"id":"ref-for-xrview"}],"title":"1.1. Terminology"},{"refs":[{"id":"ref-for-xrview\u2460"}],"title":"2.1. Feature Descriptor"},{"refs":[{"id":"ref-for-xrview\u2461"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/webxr/#xrview"},
 "a9474d11": {"dfnID":"a9474d11","dfnText":"XRCompositionLayer","external":true,"refSections":[{"refs":[{"id":"ref-for-xrcompositionlayer"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-xrcompositionlayer\u2460"}],"title":"1.1. Terminology"},{"refs":[{"id":"ref-for-xrcompositionlayer\u2461"}],"title":"1.2. Application flow"},{"refs":[{"id":"ref-for-xrcompositionlayer\u2462"},{"id":"ref-for-xrcompositionlayer\u2463"}],"title":"3. Layer Types"},{"refs":[{"id":"ref-for-xrcompositionlayer\u2464"},{"id":"ref-for-xrcompositionlayer\u2465"},{"id":"ref-for-xrcompositionlayer\u2466"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/layers/#xrcompositionlayer"},
 "a9f978b2": {"dfnID":"a9f978b2","dfnText":"radius (for XREquirectLayer)","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-xrequirectlayer-radius"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/layers/#dom-xrequirectlayer-radius"},
-"ab4564c7": {"dfnID":"ab4564c7","dfnText":"format","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-gputexturedescriptor-format"},{"id":"ref-for-dom-gputexturedescriptor-format\u2460"},{"id":"ref-for-dom-gputexturedescriptor-format\u2461"}],"title":"4.1.1. Attributes"},{"refs":[{"id":"ref-for-dom-gputexturedescriptor-format\u2462"}],"title":"5.1. Texture allocation"}],"url":"https://gpuweb.github.io/gpuweb/#dom-gputexturedescriptor-format"},
+"ab4564c7": {"dfnID":"ab4564c7","dfnText":"format (for GPUTextureDescriptor)","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-gputexturedescriptor-format"},{"id":"ref-for-dom-gputexturedescriptor-format\u2460"},{"id":"ref-for-dom-gputexturedescriptor-format\u2461"}],"title":"4.1.1. Attributes"},{"refs":[{"id":"ref-for-dom-gputexturedescriptor-format\u2462"}],"title":"5.1. Texture allocation"}],"url":"https://gpuweb.github.io/gpuweb/#dom-gputexturedescriptor-format"},
 "ab9a2d14": {"dfnID":"ab9a2d14","dfnText":"destroyed","external":true,"refSections":[{"refs":[{"id":"ref-for-xrcompositionlayer-destroyed"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/layers/#xrcompositionlayer-destroyed"},
 "acquire-webgpu-textures": {"dfnID":"acquire-webgpu-textures","dfnText":"acquire WebGPU textures","external":false,"refSections":[{"refs":[{"id":"ref-for-acquire-webgpu-textures"},{"id":"ref-for-acquire-webgpu-textures\u2460"}],"title":"5.9. XRGPUBinding"}],"url":"#acquire-webgpu-textures"},
 "ad04e3be": {"dfnID":"ad04e3be","dfnText":"space (for XRCylinderLayer)","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-xrcylinderlayer-space"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/layers/#dom-xrcylinderlayer-space"},
@@ -2887,6 +2927,7 @@ let dfnPanelData = {
 "b75bb3bd": {"dfnID":"b75bb3bd","dfnText":"SecureContext","external":true,"refSections":[{"refs":[{"id":"ref-for-SecureContext"}],"title":"4.1. XRGPUSubImage"},{"refs":[{"id":"ref-for-SecureContext\u2460"}],"title":"5.9. XRGPUBinding"}],"url":"https://webidl.spec.whatwg.org/#SecureContext"},
 "b815ee18": {"dfnID":"b815ee18","dfnText":"createTexture(descriptor)","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-gpudevice-createtexture"},{"id":"ref-for-dom-gpudevice-createtexture\u2460"},{"id":"ref-for-dom-gpudevice-createtexture\u2461"},{"id":"ref-for-dom-gpudevice-createtexture\u2462"},{"id":"ref-for-dom-gpudevice-createtexture\u2463"}],"title":"5.1. Texture allocation"}],"url":"https://gpuweb.github.io/gpuweb/#dom-gpudevice-createtexture"},
 "b8603d41": {"dfnID":"b8603d41","dfnText":"type","external":true,"refSections":[{"refs":[{"id":"ref-for-xrreferencespace-type"},{"id":"ref-for-xrreferencespace-type\u2460"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/webxr/#xrreferencespace-type"},
+"b8a8eed0": {"dfnID":"b8a8eed0","dfnText":"usage (for GPUTextureViewDescriptor)","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-gputextureviewdescriptor-usage"}],"title":"4.1.2. getViewDescriptor"}],"url":"https://gpuweb.github.io/gpuweb/#dom-gputextureviewdescriptor-usage"},
 "bc8003e0": {"dfnID":"bc8003e0","dfnText":"aspectRatio","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-xrcylinderlayer-aspectratio"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/layers/#dom-xrcylinderlayer-aspectratio"},
 "bebe7f3d": {"dfnID":"bebe7f3d","dfnText":"XRRenderStateInit","external":true,"refSections":[{"refs":[{"id":"ref-for-dictdef-xrrenderstateinit"}],"title":"1.2. Application flow"}],"url":"https://immersive-web.github.io/webxr/#dictdef-xrrenderstateinit"},
 "c21106d4": {"dfnID":"c21106d4","dfnText":"layers","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-xrrenderstateinit-layers"}],"title":"2.1. Feature Descriptor"}],"url":"https://immersive-web.github.io/webxr/#dom-xrrenderstateinit-layers"},
@@ -2902,6 +2943,7 @@ let dfnPanelData = {
 "current-texture-set": {"dfnID":"current-texture-set","dfnText":"current texture set","external":false,"refSections":[{"refs":[{"id":"ref-for-current-texture-set"}],"title":"4.1. XRGPUSubImage"},{"refs":[{"id":"ref-for-current-texture-set\u2460"},{"id":"ref-for-current-texture-set\u2461"},{"id":"ref-for-current-texture-set\u2462"},{"id":"ref-for-current-texture-set\u2463"}],"title":"5.1. Texture allocation"},{"refs":[{"id":"ref-for-current-texture-set\u2464"},{"id":"ref-for-current-texture-set\u2465"}],"title":"5.9. XRGPUBinding"}],"url":"#current-texture-set"},
 "d0afd913": {"dfnID":"d0afd913","dfnText":"destroy()","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-gputexture-destroy"}],"title":"4.1. XRGPUSubImage"},{"refs":[{"id":"ref-for-dom-gputexture-destroy\u2460"},{"id":"ref-for-dom-gputexture-destroy\u2461"},{"id":"ref-for-dom-gputexture-destroy\u2462"}],"title":"5.1. Texture allocation"}],"url":"https://gpuweb.github.io/gpuweb/#dom-gputexture-destroy"},
 "d31c3e55": {"dfnID":"d31c3e55","dfnText":"\"stencil8\"","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-gputextureformat-stencil8"},{"id":"ref-for-dom-gputextureformat-stencil8\u2460"}],"title":"4.1.1. Attributes"},{"refs":[{"id":"ref-for-dom-gputextureformat-stencil8\u2461"}],"title":"5.3. XRGPUProjectionLayerInit"},{"refs":[{"id":"ref-for-dom-gputextureformat-stencil8\u2462"}],"title":"5.9. XRGPUBinding"},{"refs":[{"id":"ref-for-dom-gputextureformat-stencil8\u2463"}],"title":"6. Space Warp"}],"url":"https://gpuweb.github.io/gpuweb/#dom-gputextureformat-stencil8"},
+"d61bd399": {"dfnID":"d61bd399","dfnText":"\"core-features-and-limits\"","external":true,"refSections":[{"refs":[{"id":"ref-for-core-features-and-limits"}],"title":"4.1.2. getViewDescriptor"},{"refs":[{"id":"ref-for-core-features-and-limits\u2460"}],"title":"5.1. Texture allocation"}],"url":"https://gpuweb.github.io/gpuweb/#core-features-and-limits"},
 "d8362d79": {"dfnID":"d8362d79","dfnText":"destroy the resources for a layer","external":true,"refSections":[{"refs":[{"id":"ref-for-destroy-the-resources-for-a-layer"}],"title":"5.1. Texture allocation"}],"url":"https://immersive-web.github.io/layers/#destroy-the-resources-for-a-layer"},
 "dc8cd4ab": {"dfnID":"dc8cd4ab","dfnText":"transform (for XRQuadLayer)","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-xrquadlayer-transform"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/layers/#dom-xrquadlayer-transform"},
 "dca2de17": {"dfnID":"dca2de17","dfnText":"DOMException","external":true,"refSections":[{"refs":[{"id":"ref-for-idl-DOMException"},{"id":"ref-for-idl-DOMException\u2460"},{"id":"ref-for-idl-DOMException\u2461"},{"id":"ref-for-idl-DOMException\u2462"}],"title":"5.1. Texture allocation"},{"refs":[{"id":"ref-for-idl-DOMException\u2463"},{"id":"ref-for-idl-DOMException\u2464"},{"id":"ref-for-idl-DOMException\u2465"},{"id":"ref-for-idl-DOMException\u2466"},{"id":"ref-for-idl-DOMException\u2467"},{"id":"ref-for-idl-DOMException\u2468"},{"id":"ref-for-idl-DOMException\u2460\u24ea"},{"id":"ref-for-idl-DOMException\u2460\u2460"},{"id":"ref-for-idl-DOMException\u2460\u2461"},{"id":"ref-for-idl-DOMException\u2460\u2462"},{"id":"ref-for-idl-DOMException\u2460\u2463"},{"id":"ref-for-idl-DOMException\u2460\u2464"},{"id":"ref-for-idl-DOMException\u2460\u2465"},{"id":"ref-for-idl-DOMException\u2460\u2466"},{"id":"ref-for-idl-DOMException\u2460\u2467"},{"id":"ref-for-idl-DOMException\u2460\u2468"},{"id":"ref-for-idl-DOMException\u2461\u24ea"},{"id":"ref-for-idl-DOMException\u2461\u2460"},{"id":"ref-for-idl-DOMException\u2461\u2461"},{"id":"ref-for-idl-DOMException\u2461\u2462"},{"id":"ref-for-idl-DOMException\u2461\u2463"},{"id":"ref-for-idl-DOMException\u2461\u2464"},{"id":"ref-for-idl-DOMException\u2461\u2465"},{"id":"ref-for-idl-DOMException\u2461\u2466"},{"id":"ref-for-idl-DOMException\u2461\u2467"},{"id":"ref-for-idl-DOMException\u2461\u2468"}],"title":"5.9. XRGPUBinding"}],"url":"https://webidl.spec.whatwg.org/#idl-DOMException"},
@@ -2967,7 +3009,7 @@ let dfnPanelData = {
 "dom-xrgpuquadlayerinit-width": {"dfnID":"dom-xrgpuquadlayerinit-width","dfnText":"width","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-xrgpuquadlayerinit-width"}],"title":"5.5. XRGPUQuadLayerInit"},{"refs":[{"id":"ref-for-dom-xrgpuquadlayerinit-width\u2460"}],"title":"5.9. XRGPUBinding"}],"url":"#dom-xrgpuquadlayerinit-width"},
 "dom-xrgpusubimage-colortexture": {"dfnID":"dom-xrgpusubimage-colortexture","dfnText":"colorTexture","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-xrgpusubimage-colortexture"},{"id":"ref-for-dom-xrgpusubimage-colortexture\u2460"}],"title":"4.1. XRGPUSubImage"},{"refs":[{"id":"ref-for-dom-xrgpusubimage-colortexture\u2461"}],"title":"4.1.1. Attributes"},{"refs":[{"id":"ref-for-dom-xrgpusubimage-colortexture\u2462"}],"title":"4.1.2. getViewDescriptor"},{"refs":[{"id":"ref-for-dom-xrgpusubimage-colortexture\u2463"},{"id":"ref-for-dom-xrgpusubimage-colortexture\u2464"},{"id":"ref-for-dom-xrgpusubimage-colortexture\u2465"},{"id":"ref-for-dom-xrgpusubimage-colortexture\u2466"}],"title":"5.9. XRGPUBinding"},{"refs":[{"id":"ref-for-dom-xrgpusubimage-colortexture\u2467"},{"id":"ref-for-dom-xrgpusubimage-colortexture\u2468"}],"title":"6. Space Warp"}],"url":"#dom-xrgpusubimage-colortexture"},
 "dom-xrgpusubimage-depthstenciltexture": {"dfnID":"dom-xrgpusubimage-depthstenciltexture","dfnText":"depthStencilTexture","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-xrgpusubimage-depthstenciltexture"},{"id":"ref-for-dom-xrgpusubimage-depthstenciltexture\u2460"}],"title":"4.1. XRGPUSubImage"},{"refs":[{"id":"ref-for-dom-xrgpusubimage-depthstenciltexture\u2461"}],"title":"4.1.2. getViewDescriptor"},{"refs":[{"id":"ref-for-dom-xrgpusubimage-depthstenciltexture\u2462"},{"id":"ref-for-dom-xrgpusubimage-depthstenciltexture\u2463"}],"title":"5.9. XRGPUBinding"},{"refs":[{"id":"ref-for-dom-xrgpusubimage-depthstenciltexture\u2464"},{"id":"ref-for-dom-xrgpusubimage-depthstenciltexture\u2465"},{"id":"ref-for-dom-xrgpusubimage-depthstenciltexture\u2466"},{"id":"ref-for-dom-xrgpusubimage-depthstenciltexture\u2467"}],"title":"6. Space Warp"}],"url":"#dom-xrgpusubimage-depthstenciltexture"},
-"dom-xrgpusubimage-getviewdescriptor": {"dfnID":"dom-xrgpusubimage-getviewdescriptor","dfnText":"getViewDescriptor()","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-xrgpusubimage-getviewdescriptor"}],"title":"4.1. XRGPUSubImage"},{"refs":[{"id":"ref-for-dom-xrgpusubimage-getviewdescriptor\u2460"}],"title":"4.1.1. Attributes"},{"refs":[{"id":"ref-for-dom-xrgpusubimage-getviewdescriptor\u2461"}],"title":"6. Space Warp"}],"url":"#dom-xrgpusubimage-getviewdescriptor"},
+"dom-xrgpusubimage-getviewdescriptor": {"dfnID":"dom-xrgpusubimage-getviewdescriptor","dfnText":"getViewDescriptor()","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-xrgpusubimage-getviewdescriptor"}],"title":"4.1. XRGPUSubImage"},{"refs":[{"id":"ref-for-dom-xrgpusubimage-getviewdescriptor\u2460"}],"title":"4.1.1. Attributes"},{"refs":[{"id":"ref-for-dom-xrgpusubimage-getviewdescriptor\u2461"}],"title":"4.1.2. getViewDescriptor"},{"refs":[{"id":"ref-for-dom-xrgpusubimage-getviewdescriptor\u2462"}],"title":"6. Space Warp"}],"url":"#dom-xrgpusubimage-getviewdescriptor"},
 "dom-xrgpusubimage-motionvectortexture": {"dfnID":"dom-xrgpusubimage-motionvectortexture","dfnText":"motionVectorTexture","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-xrgpusubimage-motionvectortexture"},{"id":"ref-for-dom-xrgpusubimage-motionvectortexture\u2460"}],"title":"4.1. XRGPUSubImage"},{"refs":[{"id":"ref-for-dom-xrgpusubimage-motionvectortexture\u2461"}],"title":"4.1.1. Attributes"},{"refs":[{"id":"ref-for-dom-xrgpusubimage-motionvectortexture\u2462"},{"id":"ref-for-dom-xrgpusubimage-motionvectortexture\u2463"}],"title":"4.1.2. getViewDescriptor"},{"refs":[{"id":"ref-for-dom-xrgpusubimage-motionvectortexture\u2464"},{"id":"ref-for-dom-xrgpusubimage-motionvectortexture\u2465"}],"title":"5.9. XRGPUBinding"},{"refs":[{"id":"ref-for-dom-xrgpusubimage-motionvectortexture\u2466"},{"id":"ref-for-dom-xrgpusubimage-motionvectortexture\u2467"},{"id":"ref-for-dom-xrgpusubimage-motionvectortexture\u2468"},{"id":"ref-for-dom-xrgpusubimage-motionvectortexture\u2460\u24ea"}],"title":"6. Space Warp"}],"url":"#dom-xrgpusubimage-motionvectortexture"},
 "e14fa5cf": {"dfnID":"e14fa5cf","dfnText":"XRWebGLLayer","external":true,"refSections":[{"refs":[{"id":"ref-for-xrwebgllayer"}],"title":"2.1. Feature Descriptor"}],"url":"https://immersive-web.github.io/webxr/#xrwebgllayer"},
 "e437c543": {"dfnID":"e437c543","dfnText":"space (for XRQuadLayer)","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-xrquadlayer-space"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/layers/#dom-xrquadlayer-space"},
@@ -2976,6 +3018,7 @@ let dfnPanelData = {
 "e797e2dc": {"dfnID":"e797e2dc","dfnText":"\"stereo-top-bottom\"","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-xrlayerlayout-stereo-top-bottom"},{"id":"ref-for-dom-xrlayerlayout-stereo-top-bottom\u2460"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/layers/#dom-xrlayerlayout-stereo-top-bottom"},
 "e8bebe84": {"dfnID":"e8bebe84","dfnText":"XRQuadLayer","external":true,"refSections":[{"refs":[{"id":"ref-for-xrquadlayer"}],"title":"1.1. Terminology"},{"refs":[{"id":"ref-for-xrquadlayer\u2460"}],"title":"3. Layer Types"},{"refs":[{"id":"ref-for-xrquadlayer\u2461"},{"id":"ref-for-xrquadlayer\u2462"},{"id":"ref-for-xrquadlayer\u2463"},{"id":"ref-for-xrquadlayer\u2464"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/layers/#xrquadlayer"},
 "e97a9688": {"dfnID":"e97a9688","dfnText":"unsigned long","external":true,"refSections":[{"refs":[{"id":"ref-for-idl-unsigned-long"},{"id":"ref-for-idl-unsigned-long\u2460"},{"id":"ref-for-idl-unsigned-long\u2461"}],"title":"5.4. XRGPULayerInit"}],"url":"https://webidl.spec.whatwg.org/#idl-unsigned-long"},
+"ead34b1d": {"dfnID":"ead34b1d","dfnText":"\"bgra8unorm\"","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-gputextureformat-bgra8unorm"}],"title":"4.1.2. getViewDescriptor"},{"refs":[{"id":"ref-for-dom-gputextureformat-bgra8unorm\u2460"}],"title":"5.1. Texture allocation"}],"url":"https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bgra8unorm"},
 "ebc081d3": {"dfnID":"ebc081d3","dfnText":"viewport","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-xrsubimage-viewport"},{"id":"ref-for-dom-xrsubimage-viewport\u2460"}],"title":"4.1. XRGPUSubImage"},{"refs":[{"id":"ref-for-dom-xrsubimage-viewport\u2461"},{"id":"ref-for-dom-xrsubimage-viewport\u2462"},{"id":"ref-for-dom-xrsubimage-viewport\u2463"}],"title":"5.9. XRGPUBinding"},{"refs":[{"id":"ref-for-dom-xrsubimage-viewport\u2464"}],"title":"6. Space Warp"}],"url":"https://immersive-web.github.io/layers/#dom-xrsubimage-viewport"},
 "eec1be2d": {"dfnID":"eec1be2d","dfnText":"float","external":true,"refSections":[{"refs":[{"id":"ref-for-idl-float"},{"id":"ref-for-idl-float\u2460"}],"title":"5.5. XRGPUQuadLayerInit"},{"refs":[{"id":"ref-for-idl-float\u2461"},{"id":"ref-for-idl-float\u2462"},{"id":"ref-for-idl-float\u2463"}],"title":"5.6. XRGPUCylinderLayerInit"},{"refs":[{"id":"ref-for-idl-float\u2464"},{"id":"ref-for-idl-float\u2465"},{"id":"ref-for-idl-float\u2466"},{"id":"ref-for-idl-float\u2467"}],"title":"5.7. XRGPUEquirectLayerInit"}],"url":"https://webidl.spec.whatwg.org/#idl-float"},
 "ef54736d": {"dfnID":"ef54736d","dfnText":"active (for view)","external":true,"refSections":[{"refs":[{"id":"ref-for-view-active"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/webxr/#view-active"},
@@ -2986,6 +3029,7 @@ let dfnPanelData = {
 "f97c6f2f": {"dfnID":"f97c6f2f","dfnText":"\"stereo\"","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-xrlayerlayout-stereo"},{"id":"ref-for-dom-xrlayerlayout-stereo\u2460"},{"id":"ref-for-dom-xrlayerlayout-stereo\u2461"},{"id":"ref-for-dom-xrlayerlayout-stereo\u2462"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/layers/#dom-xrlayerlayout-stereo"},
 "f9bd1686": {"dfnID":"f9bd1686","dfnText":"mipLevelCount","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-gputexturedescriptor-miplevelcount"},{"id":"ref-for-dom-gputexturedescriptor-miplevelcount\u2460"},{"id":"ref-for-dom-gputexturedescriptor-miplevelcount\u2461"}],"title":"4.1.1. Attributes"},{"refs":[{"id":"ref-for-dom-gputexturedescriptor-miplevelcount\u2462"}],"title":"5.1. Texture allocation"}],"url":"https://gpuweb.github.io/gpuweb/#dom-gputexturedescriptor-miplevelcount"},
 "fb8d06b9": {"dfnID":"fb8d06b9","dfnText":"XRCubeLayer","external":true,"refSections":[{"refs":[{"id":"ref-for-xrcubelayer"}],"title":"1.1. Terminology"},{"refs":[{"id":"ref-for-xrcubelayer\u2460"}],"title":"3. Layer Types"},{"refs":[{"id":"ref-for-xrcubelayer\u2461"}],"title":"4.1.2. getViewDescriptor"},{"refs":[{"id":"ref-for-xrcubelayer\u2462"},{"id":"ref-for-xrcubelayer\u2463"},{"id":"ref-for-xrcubelayer\u2464"},{"id":"ref-for-xrcubelayer\u2465"},{"id":"ref-for-xrcubelayer\u2466"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/layers/#xrcubelayer"},
+"fc78575e": {"dfnID":"fc78575e","dfnText":"features","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-gpudevice-features"}],"title":"5.1. Texture allocation"}],"url":"https://gpuweb.github.io/gpuweb/#dom-gpudevice-features"},
 "fd4fde28": {"dfnID":"fd4fde28","dfnText":"centralAngle","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-xrcylinderlayer-centralangle"}],"title":"5.9. XRGPUBinding"}],"url":"https://immersive-web.github.io/layers/#dom-xrcylinderlayer-centralangle"},
 "feature-descriptor-webgpu": {"dfnID":"feature-descriptor-webgpu","dfnText":"webgpu","external":false,"refSections":[{"refs":[{"id":"ref-for-feature-descriptor-webgpu"}],"title":"1.2. Application flow"},{"refs":[{"id":"ref-for-feature-descriptor-webgpu\u2460"},{"id":"ref-for-feature-descriptor-webgpu\u2461"},{"id":"ref-for-feature-descriptor-webgpu\u2462"}],"title":"2.1. Feature Descriptor"}],"url":"#feature-descriptor-webgpu"},
 "initialize-a-webgpu-backed-layer": {"dfnID":"initialize-a-webgpu-backed-layer","dfnText":"initialize a WebGPU-backed layer","external":false,"refSections":[{"refs":[{"id":"ref-for-initialize-a-webgpu-backed-layer"},{"id":"ref-for-initialize-a-webgpu-backed-layer\u2460"},{"id":"ref-for-initialize-a-webgpu-backed-layer\u2461"},{"id":"ref-for-initialize-a-webgpu-backed-layer\u2462"}],"title":"5.9. XRGPUBinding"}],"url":"#initialize-a-webgpu-backed-layer"},
@@ -3010,7 +3054,7 @@ let dfnPanelData = {
 "xrcompositionlayer-list-of-texture-sets": {"dfnID":"xrcompositionlayer-list-of-texture-sets","dfnText":"list of texture sets","external":false,"refSections":[{"refs":[{"id":"ref-for-xrcompositionlayer-list-of-texture-sets"},{"id":"ref-for-xrcompositionlayer-list-of-texture-sets\u2460"},{"id":"ref-for-xrcompositionlayer-list-of-texture-sets\u2461"},{"id":"ref-for-xrcompositionlayer-list-of-texture-sets\u2462"}],"title":"5.1. Texture allocation"},{"refs":[{"id":"ref-for-xrcompositionlayer-list-of-texture-sets\u2463"},{"id":"ref-for-xrcompositionlayer-list-of-texture-sets\u2464"},{"id":"ref-for-xrcompositionlayer-list-of-texture-sets\u2465"}],"title":"5.9. XRGPUBinding"}],"url":"#xrcompositionlayer-list-of-texture-sets"},
 "xrcompositionlayer-webgpu-device": {"dfnID":"xrcompositionlayer-webgpu-device","dfnText":"WebGPU device","external":false,"refSections":[{"refs":[{"id":"ref-for-xrcompositionlayer-webgpu-device"},{"id":"ref-for-xrcompositionlayer-webgpu-device\u2460"}],"title":"5.1. Texture allocation"},{"refs":[{"id":"ref-for-xrcompositionlayer-webgpu-device\u2461"},{"id":"ref-for-xrcompositionlayer-webgpu-device\u2462"},{"id":"ref-for-xrcompositionlayer-webgpu-device\u2463"}],"title":"5.9. XRGPUBinding"}],"url":"#xrcompositionlayer-webgpu-device"},
 "xrgpubinding": {"dfnID":"xrgpubinding","dfnText":"XRGPUBinding","external":false,"refSections":[{"refs":[{"id":"ref-for-xrgpubinding"},{"id":"ref-for-xrgpubinding\u2460"},{"id":"ref-for-xrgpubinding\u2461"}],"title":"1.2. Application flow"},{"refs":[{"id":"ref-for-xrgpubinding\u2462"}],"title":"2.1. Feature Descriptor"},{"refs":[{"id":"ref-for-xrgpubinding\u2463"},{"id":"ref-for-xrgpubinding\u2464"}],"title":"3. Layer Types"},{"refs":[{"id":"ref-for-xrgpubinding\u2465"},{"id":"ref-for-xrgpubinding\u2466"}],"title":"5.1. Texture allocation"},{"refs":[{"id":"ref-for-xrgpubinding\u2467"},{"id":"ref-for-xrgpubinding\u2468"}],"title":"5.2. Supported Texture Formats"},{"refs":[{"id":"ref-for-xrgpubinding\u2460\u24ea"}],"title":"5.4. XRGPULayerInit"},{"refs":[{"id":"ref-for-xrgpubinding\u2460\u2460"},{"id":"ref-for-xrgpubinding\u2460\u2461"},{"id":"ref-for-xrgpubinding\u2460\u2462"},{"id":"ref-for-xrgpubinding\u2460\u2463"},{"id":"ref-for-xrgpubinding\u2460\u2464"},{"id":"ref-for-xrgpubinding\u2460\u2465"},{"id":"ref-for-xrgpubinding\u2460\u2466"},{"id":"ref-for-xrgpubinding\u2460\u2467"},{"id":"ref-for-xrgpubinding\u2460\u2468"},{"id":"ref-for-xrgpubinding\u2461\u24ea"},{"id":"ref-for-xrgpubinding\u2461\u2460"},{"id":"ref-for-xrgpubinding\u2461\u2461"},{"id":"ref-for-xrgpubinding\u2461\u2462"},{"id":"ref-for-xrgpubinding\u2461\u2463"},{"id":"ref-for-xrgpubinding\u2461\u2464"}],"title":"5.9. XRGPUBinding"}],"url":"#xrgpubinding"},
-"xrgpubinding-device": {"dfnID":"xrgpubinding-device","dfnText":"device","external":false,"refSections":[{"refs":[{"id":"ref-for-xrgpubinding-device"}],"title":"3. Layer Types"},{"refs":[{"id":"ref-for-xrgpubinding-device\u2460"},{"id":"ref-for-xrgpubinding-device\u2461"},{"id":"ref-for-xrgpubinding-device\u2462"},{"id":"ref-for-xrgpubinding-device\u2463"}],"title":"5.1. Texture allocation"},{"refs":[{"id":"ref-for-xrgpubinding-device\u2464"}],"title":"5.2. Supported Texture Formats"},{"refs":[{"id":"ref-for-xrgpubinding-device\u2465"},{"id":"ref-for-xrgpubinding-device\u2466"},{"id":"ref-for-xrgpubinding-device\u2467"},{"id":"ref-for-xrgpubinding-device\u2468"},{"id":"ref-for-xrgpubinding-device\u2460\u24ea"},{"id":"ref-for-xrgpubinding-device\u2460\u2460"},{"id":"ref-for-xrgpubinding-device\u2460\u2461"}],"title":"5.9. XRGPUBinding"}],"url":"#xrgpubinding-device"},
+"xrgpubinding-device": {"dfnID":"xrgpubinding-device","dfnText":"device","external":false,"refSections":[{"refs":[{"id":"ref-for-xrgpubinding-device"}],"title":"3. Layer Types"},{"refs":[{"id":"ref-for-xrgpubinding-device\u2460"},{"id":"ref-for-xrgpubinding-device\u2461"},{"id":"ref-for-xrgpubinding-device\u2462"},{"id":"ref-for-xrgpubinding-device\u2463"},{"id":"ref-for-xrgpubinding-device\u2464"}],"title":"5.1. Texture allocation"},{"refs":[{"id":"ref-for-xrgpubinding-device\u2465"}],"title":"5.2. Supported Texture Formats"},{"refs":[{"id":"ref-for-xrgpubinding-device\u2466"},{"id":"ref-for-xrgpubinding-device\u2467"},{"id":"ref-for-xrgpubinding-device\u2468"},{"id":"ref-for-xrgpubinding-device\u2460\u24ea"},{"id":"ref-for-xrgpubinding-device\u2460\u2460"},{"id":"ref-for-xrgpubinding-device\u2460\u2461"},{"id":"ref-for-xrgpubinding-device\u2460\u2462"}],"title":"5.9. XRGPUBinding"}],"url":"#xrgpubinding-device"},
 "xrgpubinding-session": {"dfnID":"xrgpubinding-session","dfnText":"session","external":false,"refSections":[{"refs":[{"id":"ref-for-xrgpubinding-session"},{"id":"ref-for-xrgpubinding-session\u2460"},{"id":"ref-for-xrgpubinding-session\u2461"},{"id":"ref-for-xrgpubinding-session\u2462"},{"id":"ref-for-xrgpubinding-session\u2463"},{"id":"ref-for-xrgpubinding-session\u2464"},{"id":"ref-for-xrgpubinding-session\u2465"},{"id":"ref-for-xrgpubinding-session\u2466"}],"title":"5.9. XRGPUBinding"}],"url":"#xrgpubinding-session"},
 "xrgpusubimage": {"dfnID":"xrgpusubimage","dfnText":"XRGPUSubImage","external":false,"refSections":[{"refs":[{"id":"ref-for-xrgpusubimage"}],"title":"1.2. Application flow"},{"refs":[{"id":"ref-for-xrgpusubimage\u2460"},{"id":"ref-for-xrgpusubimage\u2461"},{"id":"ref-for-xrgpusubimage\u2462"}],"title":"4.1. XRGPUSubImage"},{"refs":[{"id":"ref-for-xrgpusubimage\u2463"}],"title":"4.1.2. getViewDescriptor"},{"refs":[{"id":"ref-for-xrgpusubimage\u2464"},{"id":"ref-for-xrgpusubimage\u2465"},{"id":"ref-for-xrgpusubimage\u2466"},{"id":"ref-for-xrgpusubimage\u2467"},{"id":"ref-for-xrgpusubimage\u2468"},{"id":"ref-for-xrgpusubimage\u2460\u24ea"},{"id":"ref-for-xrgpusubimage\u2460\u2460"}],"title":"5.9. XRGPUBinding"},{"refs":[{"id":"ref-for-xrgpusubimage\u2460\u2461"}],"title":"6. Space Warp"},{"refs":[{"id":"ref-for-xrgpusubimage\u2460\u2462"}],"title":"7. Security and Privacy Considerations"}],"url":"#xrgpusubimage"},
 "xrgpusubimage-array-layer-index": {"dfnID":"xrgpusubimage-array-layer-index","dfnText":"array layer\nindex","external":false,"refSections":[{"refs":[{"id":"ref-for-xrgpusubimage-array-layer-index"}],"title":"4.1.2. getViewDescriptor"},{"refs":[{"id":"ref-for-xrgpusubimage-array-layer-index\u2460"},{"id":"ref-for-xrgpusubimage-array-layer-index\u2461"}],"title":"5.9. XRGPUBinding"}],"url":"#xrgpusubimage-array-layer-index"},
@@ -3018,16 +3062,6 @@ let dfnPanelData = {
 
 document.addEventListener("DOMContentLoaded", ()=>{
     genAllDfnPanels();
-
-    document.body.addEventListener("click", (e) => {
-        // If not handled already, just hide all dfn panels.
-        hideAllDfnPanels();
-    });
-});
-
-window.addEventListener("resize", () => {
-    // Pin any visible dfn panel
-    queryAll(".dfn-panel.on, .dfn-panel.activated").forEach(el=>positionDfnPanel(el));
 });
 
 function genAllDfnPanels() {
@@ -3039,16 +3073,17 @@ function genAllDfnPanels() {
             continue;
         }
         dfn.panelData = panelData;
-        insertDfnPopupAction(dfn);
+        genDfnPanel(dfn, panelData);
     }
 }
 
 function genDfnPanel(dfn, { dfnID, url, dfnText, refSections, external }) {
-    const dfnPanel = mk.aside({
-        class: "dfn-panel on",
+    const dfnPanel = mk.dialog({
+        class: "dfn-panel",
         id: `infopanel-for-${dfnID}`,
+        popover: "hint",
         "data-for": dfnID,
-        "aria-labelled-by":`infopaneltitle-for-${dfnID}`,
+        "aria-labelledby": `infopaneltitle-for-${dfnID}`,
         },
         mk.span({id:`infopaneltitle-for-${dfnID}`, style:"display:none"},
             `Info about the '${dfnText}' ${external?"external":""} reference.`),
@@ -3080,106 +3115,34 @@ function genDfnPanel(dfn, { dfnID, url, dfnText, refSections, external }) {
         event.stopPropagation();
         refocusOnTarget(event);
     });
-    dfnPanel.addEventListener('keydown', (event) => {
-        if(event.keyCode == 27) { // Escape key
-            hideDfnPanel({dfnPanel});
-            event.stopPropagation();
-            event.preventDefault();
+
+    dfnPanel.addEventListener('toggle', event=>{
+        if(event.newState == "closed") {
+            unpinDfnPanel(dfnPanel);
         }
     });
 
     dfnPanel.dfn = dfn;
     dfn.dfnPanel = dfnPanel;
+    dfn.after(dfnPanel);
+    const button = mk.button(
+        {
+            class:"dfn-panelbutton",
+            "popovertarget":dfnPanel.id
+        },
+        ...dfn.childNodes
+    );
+    dfn.append(button);
     return dfnPanel;
-}
-
-
-
-function hideAllDfnPanels() {
-    // Delete the currently-active dfn panel.
-    queryAll(".dfn-panel").forEach(dfnPanel=>hideDfnPanel({dfnPanel}));
-}
-
-function showDfnPanel(dfn) {
-    hideAllDfnPanels(); // Only display one at a time.
-
-    dfn.setAttribute("aria-expanded", "true");
-
-    const dfnPanel = genDfnPanel(dfn, dfn.panelData);
-
-    // Give the dfn a unique tabindex, and then
-    // give all the tabbable panel bits successive indexes.
-    let tabIndex = 100;
-    dfn.tabIndex = tabIndex++;
-    const tabbable = dfnPanel.querySelectorAll(":is(a, button)");
-    for (const el of tabbable) {
-        el.tabIndex = tabIndex++;
-    }
-
-    append(document.body, dfnPanel);
-    positionDfnPanel(dfnPanel);
-}
-
-function positionDfnPanel(dfnPanel) {
-    const dfn = dfnPanel.dfn;
-    const dfnPos = getBounds(dfn);
-    dfnPanel.style.top = dfnPos.bottom + "px";
-    dfnPanel.style.left = dfnPos.left + "px";
-
-    const panelPos = dfnPanel.getBoundingClientRect();
-    const panelMargin = 8;
-    const maxRight = document.body.parentNode.clientWidth - panelMargin;
-    if (panelPos.right > maxRight) {
-        const overflowAmount = panelPos.right - maxRight;
-        const newLeft = Math.max(panelMargin, dfnPos.left - overflowAmount);
-        dfnPanel.style.left = newLeft + "px";
-    }
 }
 
 function pinDfnPanel(dfnPanel) {
     // Switch it to "activated" state, which pins it.
     dfnPanel.classList.add("activated");
-    dfnPanel.style.position = "fixed";
-    dfnPanel.style.left = null;
-    dfnPanel.style.top = null;
 }
 
-function hideDfnPanel({dfn, dfnPanel}) {
-    if(!dfnPanel) dfnPanel = dfn.dfnPanel;
-    if(!dfn) dfn = dfnPanel.dfn;
-    dfn.dfnPanel = undefined;
-    dfnPanel.dfn = undefined;
-    dfn.setAttribute("aria-expanded", "false");
-    dfn.tabIndex = undefined;
-    dfnPanel.remove()
-}
-
-function toggleDfnPanel(dfn) {
-    if(dfn.dfnPanel) {
-        hideDfnPanel(dfn);
-    } else {
-        showDfnPanel(dfn);
-    }
-}
-
-function insertDfnPopupAction(dfn) {
-    dfn.setAttribute('role', 'button');
-    dfn.setAttribute('aria-expanded', 'false')
-    dfn.tabIndex = 0;
-    dfn.classList.add('has-dfn-panel');
-    dfn.addEventListener('click', (event) => {
-        toggleDfnPanel(dfn);
-        event.stopPropagation();
-    });
-    dfn.addEventListener('keypress', (event) => {
-        const kc = event.keyCode;
-        // 32->Space, 13->Enter
-        if(kc == 32 || kc == 13) {
-            toggleDfnPanel(dfn);
-            event.stopPropagation();
-            event.preventDefault();
-        }
-    });
+function unpinDfnPanel(dfnPanel) {
+    dfnPanel.classList.remove("activated");
 }
 
 function refocusOnTarget(event) {
@@ -3189,21 +3152,6 @@ function refocusOnTarget(event) {
         // This is needed after browser scrolls to the destination.
         target.focus();
     });
-}
-
-// TODO: shared util
-// Returns the root-level absolute position {left and top} of element.
-function getBounds(el, relativeTo=document.body) {
-    const relativeRect = relativeTo.getBoundingClientRect();
-    const elRect = el.getBoundingClientRect();
-    const top = elRect.top - relativeRect.top;
-    const left = elRect.left - relativeRect.left;
-    return {
-        top,
-        left,
-        bottom: top + elRect.height,
-        right: left + elRect.width,
-    }
 }
 
 function scrollToTargetAndHighlight(event) {
@@ -3490,13 +3438,16 @@ let refsData = {
 "#xrgpusubimage-array-layer-index": {"displayText":"array layer index","export":true,"for_":["XRGPUSubImage"],"level":"1","normative":true,"shortname":"webxr-webgpu-binding","spec":"webxr-webgpu-binding-1","status":"local","text":"array layer index","type":"dfn","url":"#xrgpusubimage-array-layer-index"},
 "https://drafts.csswg.org/geometry-1/#dom-dompointreadonly-frompoint": {"displayText":"fromPoint()","export":true,"for_":["DOMPointReadOnly"],"level":"1","normative":true,"shortname":"geometry","spec":"geometry-1","status":"current","text":"fromPoint()","type":"method","url":"https://drafts.csswg.org/geometry-1/#dom-dompointreadonly-frompoint"},
 "https://drafts.csswg.org/geometry-1/#dompointreadonly": {"displayText":"DOMPointReadOnly","export":true,"for_":[],"level":"1","normative":true,"shortname":"geometry","spec":"geometry-1","status":"current","text":"DOMPointReadOnly","type":"interface","url":"https://drafts.csswg.org/geometry-1/#dompointreadonly"},
+"https://gpuweb.github.io/gpuweb/#core-features-and-limits": {"displayText":"\"core-features-and-limits\"","export":true,"for_":["GPUFeatureName"],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"\"core-features-and-limits\"","type":"enum-value","url":"https://gpuweb.github.io/gpuweb/#core-features-and-limits"},
 "https://gpuweb.github.io/gpuweb/#destroyed": {"displayText":"destroyed","export":true,"for_":[],"level":"","normative":true,"shortname":"webgpu","spec":"webgpu","status":"anchor-block","text":"destroyed","type":"dfn","url":"https://gpuweb.github.io/gpuweb/#destroyed"},
 "https://gpuweb.github.io/gpuweb/#dictdef-gpurequestadapteroptions": {"displayText":"GPURequestAdapterOptions","export":true,"for_":[],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"GPURequestAdapterOptions","type":"dictionary","url":"https://gpuweb.github.io/gpuweb/#dictdef-gpurequestadapteroptions"},
 "https://gpuweb.github.io/gpuweb/#dictdef-gputextureviewdescriptor": {"displayText":"GPUTextureViewDescriptor","export":true,"for_":[],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"GPUTextureViewDescriptor","type":"dictionary","url":"https://gpuweb.github.io/gpuweb/#dictdef-gputextureviewdescriptor"},
 "https://gpuweb.github.io/gpuweb/#dom-gpudevice-createtexture": {"displayText":"createTexture(descriptor)","export":true,"for_":["GPUDevice"],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"createTexture(descriptor)","type":"method","url":"https://gpuweb.github.io/gpuweb/#dom-gpudevice-createtexture"},
+"https://gpuweb.github.io/gpuweb/#dom-gpudevice-features": {"displayText":"features","export":true,"for_":["GPUDevice"],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"features","type":"attribute","url":"https://gpuweb.github.io/gpuweb/#dom-gpudevice-features"},
 "https://gpuweb.github.io/gpuweb/#dom-gpudevice-limits": {"displayText":"limits","export":true,"for_":["GPUDevice"],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"limits","type":"attribute","url":"https://gpuweb.github.io/gpuweb/#dom-gpudevice-limits"},
 "https://gpuweb.github.io/gpuweb/#dom-gpuqueue-submit": {"displayText":"submit(commandBuffers)","export":true,"for_":["GPUQueue"],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"submit(commandBuffers)","type":"method","url":"https://gpuweb.github.io/gpuweb/#dom-gpuqueue-submit"},
 "https://gpuweb.github.io/gpuweb/#dom-gpusupportedlimits-maxtexturedimension2d": {"displayText":"maxTextureDimension2D","export":true,"for_":["GPUSupportedLimits"],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"maxTextureDimension2D","type":"attribute","url":"https://gpuweb.github.io/gpuweb/#dom-gpusupportedlimits-maxtexturedimension2d"},
+"https://gpuweb.github.io/gpuweb/#dom-gputexture-createview": {"displayText":"createView()","export":true,"for_":["GPUTexture"],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"createView()","type":"method","url":"https://gpuweb.github.io/gpuweb/#dom-gputexture-createview"},
 "https://gpuweb.github.io/gpuweb/#dom-gputexture-destroy": {"displayText":"destroy()","export":true,"for_":["GPUTexture"],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"destroy()","type":"method","url":"https://gpuweb.github.io/gpuweb/#dom-gputexture-destroy"},
 "https://gpuweb.github.io/gpuweb/#dom-gputexturedescriptor-dimension": {"displayText":"dimension","export":true,"for_":["GPUTextureDescriptor"],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"dimension","type":"dict-member","url":"https://gpuweb.github.io/gpuweb/#dom-gputexturedescriptor-dimension"},
 "https://gpuweb.github.io/gpuweb/#dom-gputexturedescriptor-format": {"displayText":"format","export":true,"for_":["GPUTextureDescriptor"],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"format","type":"dict-member","url":"https://gpuweb.github.io/gpuweb/#dom-gputexturedescriptor-format"},
@@ -3506,8 +3457,14 @@ let refsData = {
 "https://gpuweb.github.io/gpuweb/#dom-gputexturedescriptor-usage": {"displayText":"usage","export":true,"for_":["GPUTextureDescriptor"],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"usage","type":"dict-member","url":"https://gpuweb.github.io/gpuweb/#dom-gputexturedescriptor-usage"},
 "https://gpuweb.github.io/gpuweb/#dom-gputexturedescriptor-viewformats": {"displayText":"viewFormats","export":true,"for_":["GPUTextureDescriptor"],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"viewFormats","type":"dict-member","url":"https://gpuweb.github.io/gpuweb/#dom-gputexturedescriptor-viewformats"},
 "https://gpuweb.github.io/gpuweb/#dom-gputexturedimension-2d": {"displayText":"\"2d\"","export":true,"for_":["GPUTextureDimension"],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"\"2d\"","type":"enum-value","url":"https://gpuweb.github.io/gpuweb/#dom-gputexturedimension-2d"},
+"https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bgra8unorm": {"displayText":"\"bgra8unorm\"","export":true,"for_":["GPUTextureFormat"],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"\"bgra8unorm\"","type":"enum-value","url":"https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bgra8unorm"},
+"https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bgra8unorm-srgb": {"displayText":"\"bgra8unorm-srgb\"","export":true,"for_":["GPUTextureFormat"],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"\"bgra8unorm-srgb\"","type":"enum-value","url":"https://gpuweb.github.io/gpuweb/#dom-gputextureformat-bgra8unorm-srgb"},
 "https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba16float": {"displayText":"\"rgba16float\"","export":true,"for_":["GPUTextureFormat"],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"\"rgba16float\"","type":"enum-value","url":"https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba16float"},
+"https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba8unorm": {"displayText":"\"rgba8unorm\"","export":true,"for_":["GPUTextureFormat"],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"\"rgba8unorm\"","type":"enum-value","url":"https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba8unorm"},
+"https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba8unorm-srgb": {"displayText":"\"rgba8unorm-srgb\"","export":true,"for_":["GPUTextureFormat"],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"\"rgba8unorm-srgb\"","type":"enum-value","url":"https://gpuweb.github.io/gpuweb/#dom-gputextureformat-rgba8unorm-srgb"},
 "https://gpuweb.github.io/gpuweb/#dom-gputextureformat-stencil8": {"displayText":"\"stencil8\"","export":true,"for_":["GPUTextureFormat"],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"\"stencil8\"","type":"enum-value","url":"https://gpuweb.github.io/gpuweb/#dom-gputextureformat-stencil8"},
+"https://gpuweb.github.io/gpuweb/#dom-gputextureviewdescriptor-format": {"displayText":"format","export":true,"for_":["GPUTextureViewDescriptor"],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"format","type":"dict-member","url":"https://gpuweb.github.io/gpuweb/#dom-gputextureviewdescriptor-format"},
+"https://gpuweb.github.io/gpuweb/#dom-gputextureviewdescriptor-usage": {"displayText":"usage","export":true,"for_":["GPUTextureViewDescriptor"],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"usage","type":"dict-member","url":"https://gpuweb.github.io/gpuweb/#dom-gputextureviewdescriptor-usage"},
 "https://gpuweb.github.io/gpuweb/#enumdef-gputextureformat": {"displayText":"GPUTextureFormat","export":true,"for_":[],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"GPUTextureFormat","type":"enum","url":"https://gpuweb.github.io/gpuweb/#enumdef-gputextureformat"},
 "https://gpuweb.github.io/gpuweb/#gpuadapter": {"displayText":"GPUAdapter","export":true,"for_":[],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"GPUAdapter","type":"interface","url":"https://gpuweb.github.io/gpuweb/#gpuadapter"},
 "https://gpuweb.github.io/gpuweb/#gpudevice": {"displayText":"GPUDevice","export":true,"for_":[],"level":"1","normative":true,"shortname":"webgpu","spec":"webgpu","status":"current","text":"GPUDevice","type":"interface","url":"https://gpuweb.github.io/gpuweb/#gpudevice"},
