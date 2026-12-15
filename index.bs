@@ -311,6 +311,13 @@ Using the view descriptor to create render pass attachments:
   </pre>
 </div>
 
+NOTE: On a device with {{GPUFeatureName/"core-features-and-limits"}}, an author can render linear
+color values into an sRGB attachment view of an {{GPUTextureFormat/"rgba8unorm"}} or
+{{GPUTextureFormat/"bgra8unorm"}} color texture. Set {{GPUTextureViewDescriptor/format}} on the
+descriptor returned by {{XRGPUSubImage/getViewDescriptor()}} to the corresponding sRGB format
+before calling {{GPUTexture/createView()}}. When using the view as a render attachment, its
+{{GPUTextureViewDescriptor/usage}} can be set to `GPUTextureUsage.RENDER_ATTACHMENT`.
+
 # GPU Layer and View Creation # {#gpu-layer-and-view-creation}
 
 <span id="layer-creation"></span>
@@ -350,6 +357,13 @@ To <dfn>create an XR GPU texture descriptor</dfn> with an {{XRGPUBinding}} |bind
 integers |width|, |height|, |arrayLayerCount|, and |mipLevelCount|, a {{GPUTextureFormat}} |format|,
 and {{GPUTextureUsageFlags}} |usage|, the user agent MUST run the following steps:
 
+ 1. Let |viewFormats| be an empty sequence.
+ 1. If |binding|'s [=XRGPUBinding/device=]'s {{GPUDevice/features}} contains
+    {{GPUFeatureName/"core-features-and-limits"}}:
+    1. If |format| is {{GPUTextureFormat/"rgba8unorm"}}, set |viewFormats| to a sequence containing
+        {{GPUTextureFormat/"rgba8unorm-srgb"}}.
+    1. Otherwise, if |format| is {{GPUTextureFormat/"bgra8unorm"}}, set |viewFormats| to a sequence
+        containing {{GPUTextureFormat/"bgra8unorm-srgb"}}.
  1. Let |descriptor| be a new {{GPUTextureDescriptor}} with the following members:
     * {{GPUTextureDescriptor/size}} set to a {{GPUExtent3D}} whose width is |width|, height is |height|, and depth or array layer count is |arrayLayerCount|.
     * {{GPUTextureDescriptor/mipLevelCount}} set to |mipLevelCount|.
@@ -357,7 +371,7 @@ and {{GPUTextureUsageFlags}} |usage|, the user agent MUST run the following step
     * {{GPUTextureDescriptor/dimension}} set to {{GPUTextureDimension/"2d"}}.
     * {{GPUTextureDescriptor/format}} set to |format|.
     * {{GPUTextureDescriptor/usage}} set to |usage|.
-    * {{GPUTextureDescriptor/viewFormats}} set to an empty sequence.
+    * {{GPUTextureDescriptor/viewFormats}} set to |viewFormats|.
  1. If |descriptor| would not satisfy the validation requirements for
     {{GPUDevice/createTexture()}} when invoked on |binding|'s [=XRGPUBinding/device=], throw a
     {{NotSupportedError}} {{DOMException}}.
