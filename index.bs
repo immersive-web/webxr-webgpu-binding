@@ -58,6 +58,9 @@ spec: webgpu; urlPrefix: https://gpuweb.github.io/gpuweb/
 </pre>
 
 <pre class="link-defaults">
+spec: webgpu;
+    type: dict-member;
+        text: xrCompatible
 spec: webxr;
     type: dfn;
         text: feature descriptor
@@ -131,7 +134,7 @@ If an author wants to use WebGPU to render content for a WebXR Session, they mus
   1. Create an {{XRSession}} with the [=feature descriptor/webgpu=] feature.
 
   Then
-  1. Create an {{XRGPUBinding}} with both the XR-compatible {{GPUDevice}} and [=WebGPU-compatible session=].
+  1. Create an {{XRGPUBinding}} with both the [=XR-compatible device=] and [=WebGPU-compatible session=].
   1. Create one or more {{XRCompositionLayer}}s with the {{XRGPUBinding}}
   1. Add the layers to {{XRRenderStateInit}} and call {{XRSession/updateRenderState()}}.
   1. During {{XRSession/requestAnimationFrame()}} for each WebGPU layer:
@@ -170,21 +173,12 @@ NOTE: The [=feature descriptor/webgpu=] feature may be passed to either {{XRSess
 
 ## GPUAdapter Integration ## {#gpuadapter-integration}
 
-To create a {{GPUDevice}} that is compatible with an [=XR device=], the {{GPUAdapter}} used to create it must have been requested with the {{GPURequestAdapterOptions/xrCompatible}} option set to `true`.
+A {{GPUDevice}} is an <dfn export>XR-compatible device</dfn> if its
+{{GPUObjectBase/[[device]]}}.{{device/[[adapter]]}}.{{adapter/[[xrCompatible]]}} is `true`.
 
-<script type=idl>
-partial dictionary GPURequestAdapterOptions {
-    boolean xrCompatible = false;
-};
-</script>
-
-The <dfn dict-member for="GPURequestAdapterOptions">xrCompatible</dfn> option, when set to `true`, indicates that the returned {{GPUAdapter}} MUST be compatible with the [=XR device=] selected by the user agent. If no {{GPUAdapter}} can satisfy this constraint, the request MUST return `null`.
-
-NOTE: There is no WebGPU equivalent to the `WebGLRenderingContextBase.makeXRCompatible()` method. If a user agent needs to ensure XR compatibility, the {{GPUAdapter}} MUST be requested with {{GPURequestAdapterOptions/xrCompatible}} set to `true` from the start.
-
-An <dfn>XR-compatible adapter</dfn> is a {{GPUAdapter}} that was successfully returned from a `requestAdapter()` call with {{GPURequestAdapterOptions/xrCompatible}} set to `true`.
-
-An <dfn export>XR-compatible device</dfn> is a {{GPUDevice}} that was created from an [=XR-compatible adapter=].
+NOTE: To create an [=XR-compatible device=], set {{GPURequestAdapterOptions/xrCompatible}} to
+`true` when calling {{GPU/requestAdapter()}}. An existing {{GPUDevice}} cannot be made
+XR-compatible.
 
 # Layer Types # {#xrlayertypes}
 
@@ -696,7 +690,7 @@ The <dfn constructor for="XRGPUBinding">XRGPUBinding(|session|, |device|)</dfn> 
  1. If |session|'s [=ended=] value is `true`, throw an {{InvalidStateError}} {{DOMException}}.
  1. If |session| is NOT a [=WebGPU-compatible session=], throw an {{InvalidStateError}} {{DOMException}}.
  1. If |device| has been [=destroyed=], throw an {{InvalidStateError}} {{DOMException}}.
- 1. If |device| was NOT created from an [=XR-compatible adapter=], throw an {{InvalidStateError}} {{DOMException}}.
+ 1. If |device| is not an [=XR-compatible device=], throw an {{InvalidStateError}} {{DOMException}}.
  1. Let |binding| be a new {{XRGPUBinding}}.
  1. Set |binding|'s [=XRGPUBinding/session=] to |session|.
  1. Set |binding|'s [=XRGPUBinding/device=] to |device|.
