@@ -34,6 +34,7 @@ spec: webxr; urlPrefix: https://immersive-web.github.io/webxr/
         text: immersive session; url: immersive-session
         text: XR device; url: xr-device
         text: XR Compositor; url: xr-compositor
+        text: set of granted features; for: XRSession; url: xrsession-set-of-granted-features
         text: XRView's session; url: xrview-session
         text: XRFrame's session; url: dom-xrframe-session
         text: active; for: XRFrame; url: xrframe-active
@@ -55,6 +56,7 @@ spec: webxrlayers-1; urlPrefix: https://immersive-web.github.io/layers/
 spec: webgpu; urlPrefix: https://gpuweb.github.io/gpuweb/
     type: dfn
         text: destroyed; url: destroyed
+        text: normalized device coordinates; url: ndc
 </pre>
 
 <pre class="link-defaults">
@@ -146,7 +148,9 @@ If an author wants to use WebGPU to render content for a WebXR Session, they mus
 
 The string "<dfn for="feature descriptor">webgpu</dfn>" is introduced by this module as a new valid [=feature descriptor=] for the WebXR/WebGPU Binding feature.
 
-If a user agent wants to use WebGPU for rendering during a session, the session MUST be requested with the [=feature descriptor/webgpu=] [=feature descriptor=]. {{XRSession}}s created with this feature are referred to as <dfn>WebGPU-compatible session</dfn>s.
+To render with WebGPU, an application MUST request the [=feature descriptor/webgpu=] feature
+when creating the {{XRSession}}. An {{XRSession}} is a <dfn>WebGPU-compatible session</dfn>
+if its [=XRSession/set of granted features=] contains [=feature descriptor/webgpu=].
 
 A [=WebGPU-compatible session=] MUST have the following behavioral differences from a WebGL-compatible session:
 
@@ -154,7 +158,11 @@ A [=WebGPU-compatible session=] MUST have the following behavioral differences f
  - {{XRWebGLBinding}} and {{XRWebGLLayer}} instances MUST NOT be created with the session.
  - {{XRGPUBinding}} instances CAN be created for the session.
  - {{XRRenderStateInit/baseLayer}} MUST NOT be set in {{XRSession/updateRenderState()}}. {{XRRenderStateInit/layers}} MUST be used instead.
- - The projection matrix returned by {{XRView}} for this session MUST use a clip-space depth range of [0, 1] instead of the WebGL default [-1, 1].
+ - For every {{XRView}} produced by the session, {{XRViewGeometry/projectionMatrix}} MUST
+    map the visible depth range to [0, 1] in WebGPU's [=normalized device coordinates=].
+    The depth after perspective division (`z / w`) MUST be `0` at the clip plane specified by
+    {{XRRenderState/depthNear}} and `1` at the clip plane specified by {{XRRenderState/depthFar}},
+    even when {{XRRenderState/depthNear}} is greater than {{XRRenderState/depthFar}}.
 
 <div class="example">
 The following code creates a [=WebGPU-compatible session=].
