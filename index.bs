@@ -599,9 +599,9 @@ dictionary XRGPUQuadLayerInit : XRGPULayerInit {
 
 The <dfn dict-member for="XRGPUQuadLayerInit">transform</dfn> member specifies the initial position and orientation of the quad layer relative to the {{XRGPULayerInit/space}}.
 
-The <dfn dict-member for="XRGPUQuadLayerInit">width</dfn> member specifies the width of the quad in meters.
+The <dfn dict-member for="XRGPUQuadLayerInit">width</dfn> member specifies the quad's initial half-width in meters.
 
-The <dfn dict-member for="XRGPUQuadLayerInit">height</dfn> member specifies the height of the quad in meters.
+The <dfn dict-member for="XRGPUQuadLayerInit">height</dfn> member specifies the quad's initial half-height in meters.
 
 ## XRGPUCylinderLayerInit ## {#xrgpucylinderlayerinit}
 
